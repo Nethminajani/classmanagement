@@ -1101,6 +1101,16 @@
             <p class="text-[11px] text-slate-400">Wallet-sized debit card pass with large scannable QR, Save PNG &amp; WhatsApp Share</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div id="print-logo-controls" data-roles="instructor,teacher" class="flex items-center gap-1.5">
+              <img id="print-logo-thumb" alt="Brand logo" class="hidden w-9 h-9 rounded-lg object-contain bg-white border border-slate-700 p-0.5 shrink-0" />
+              <label for="brand-logo-file-input" class="min-h-[40px] cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> <span id="print-logo-btn-lbl">Add Logo</span>
+              </label>
+              <input type="file" id="brand-logo-file-input" accept="image/*" class="hidden" />
+              <button type="button" id="btn-remove-brand-logo" class="hidden min-h-[40px] bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-bold px-2.5 py-2 rounded-xl text-xs" title="Remove logo">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
             <input type="text" id="print-brand-input" placeholder="Institute / Class Title" class="min-h-[40px] bg-slate-950 border border-slate-700 text-xs font-semibold text-white px-3 py-2 rounded-xl flex-1 sm:flex-none sm:w-44 focus:outline-none focus:ring-2 focus:ring-amber-500" />
             <select id="print-mode-student-select" class="min-h-[40px] bg-slate-950 border border-slate-700 text-xs font-bold text-white px-3 py-2 rounded-xl flex-1 sm:flex-none sm:max-w-[200px]">
               <option value="ALL">Batch Print: Active Folder</option>
@@ -1741,6 +1751,7 @@ function doGet(e) {
     role: role,
     data: {
       brandName: settings.brandName || 'Chemistry Online Guru',
+      brandLogo: settings.brandLogo || '',
       waReminderTemplate: settings.waReminderTemplate || '',
       waReceiptTemplate: settings.waReceiptTemplate || '',
       classes: classes,
@@ -1906,6 +1917,7 @@ function doPost(e) {
       };
       resetTab('Settings', ['Key', 'Value'], [
         ['brandName', d.brandName || 'Chemistry Online Guru'],
+        ['brandLogo', d.brandLogo || ''],
         ['waReminderTemplate', d.waReminderTemplate || ''],
         ['waReceiptTemplate', d.waReceiptTemplate || '']
       ]);
@@ -1989,6 +2001,7 @@ function doPost(e) {
 
       return {
         brandName: 'Chemistry Online Guru',
+        brandLogo: '',
         activeClassId: 'ALL',
         activeYear: y,
         activeMonth: m,
@@ -2516,6 +2529,7 @@ function doPost(e) {
         }
         const d = json.data || {};
         if (d.brandName) appData.brandName = d.brandName;
+        if (typeof d.brandLogo === 'string') appData.brandLogo = d.brandLogo;
         if (d.waReminderTemplate) appData.waReminderTemplate = d.waReminderTemplate;
         if (d.waReceiptTemplate) appData.waReceiptTemplate = d.waReceiptTemplate;
         if (Array.isArray(d.classes) && d.classes.length > 0) appData.classes = d.classes;
@@ -2596,7 +2610,7 @@ function doPost(e) {
       settingsDebounceTimer = setTimeout(() => {
         cloudPost({
           action: 'saveSettings',
-          settings: { brandName: appData.brandName, waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate }
+          settings: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate }
         }, true);
       }, 900);
     }
@@ -2642,6 +2656,7 @@ function doPost(e) {
     function populateGlobalControls() {
       document.getElementById('header-brand-name').textContent = appData.brandName || 'Chemistry Online Guru';
       document.getElementById('print-brand-input').value = appData.brandName || 'Chemistry Online Guru';
+      updateBrandLogoUI();
 
       const classSel = document.getElementById('global-class-select');
       const studentClassSel = document.getElementById('student-class-input');
@@ -4133,10 +4148,13 @@ function doPost(e) {
       const tierLbl = String(s.feeTier || 'full').toUpperCase();
       return `
         <div class="debit-card-pass bg-white text-slate-900 rounded-[12px] border border-slate-300 shadow-xl overflow-hidden flex flex-col justify-between relative">
-          <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-800 text-white px-3 py-1.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-black text-[9.5px] tracking-wider uppercase leading-none truncate">${escapeHtml(brand)}</div>
-              <div class="text-[7.5px] text-indigo-200 font-semibold leading-tight truncate mt-0.5">${escapeHtml(cls.name)}</div>
+          <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-800 text-white px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${appData.brandLogo ? `<img src="${appData.brandLogo}" alt="Logo" class="w-7 h-7 rounded-md bg-white p-0.5 object-contain shrink-0" />` : ''}
+              <div class="min-w-0">
+                <div class="font-black text-[9.5px] tracking-wider uppercase leading-none truncate">${escapeHtml(brand)}</div>
+                <div class="text-[7.5px] text-indigo-200 font-semibold leading-tight truncate mt-0.5">${escapeHtml(cls.name)}</div>
+              </div>
             </div>
             <span class="text-[7.5px] font-black tracking-widest uppercase bg-white/15 border border-white/25 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(appData.activeYear)} PASS</span>
           </div>
@@ -4243,7 +4261,44 @@ function doPost(e) {
       return y + lineHeight;
     }
 
-    function generatePassPngBlob(studentId, qrElOverride = null) {
+    function updateBrandLogoUI() {
+      const thumb = document.getElementById('print-logo-thumb');
+      const rmBtn = document.getElementById('btn-remove-brand-logo');
+      const lbl = document.getElementById('print-logo-btn-lbl');
+      const hasLogo = Boolean(appData.brandLogo);
+      if (thumb) {
+        if (hasLogo) { thumb.src = appData.brandLogo; thumb.classList.remove('hidden'); }
+        else { thumb.src = ''; thumb.classList.add('hidden'); }
+      }
+      if (rmBtn) rmBtn.classList.toggle('hidden', !hasLogo);
+      if (lbl) lbl.textContent = hasLogo ? 'Change Logo' : 'Add Logo';
+    }
+
+    function loadBrandLogoImage() {
+      return new Promise((resolve) => {
+        if (!appData.brandLogo) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = appData.brandLogo;
+      });
+    }
+
+    function drawLogoBadgeOnCanvas(ctx, logoImg, x, y, size) {
+      if (!logoImg) return;
+      drawRoundedRect(ctx, x, y, size, size, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      const pad = 10;
+      const box = size - pad * 2;
+      const scale = Math.min(box / (logoImg.width || 1), box / (logoImg.height || 1));
+      const dw = (logoImg.width || box) * scale;
+      const dh = (logoImg.height || box) * scale;
+      ctx.drawImage(logoImg, x + (size - dw) / 2, y + (size - dh) / 2, dw, dh);
+    }
+
+    async function generatePassPngBlob(studentId, qrElOverride = null) {
+      const logoImg = await loadBrandLogoImage();
       return new Promise((resolve, reject) => {
         const s = appData.students.find(x => x.id === studentId);
         if (!s) return reject(new Error('Student not found'));
@@ -4262,11 +4317,13 @@ function doPost(e) {
         ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
 
         const hdrGrad = ctx.createLinearGradient(0, 0, W, 0);
-        hdrGrad.addColorStop(0, '#0f172a'); hdrGrad.addColorStop(0.55, '#1e1b4b'); hdrGrad.addColorStop(1, '#3730a3');
+        hdrGrad.addColorStop(0, '#0f172a'); hdrGrad.addColorStop(0.55, '#1e293b'); hdrGrad.addColorStop(1, '#334155');
         ctx.fillStyle = hdrGrad; ctx.fillRect(0, 0, W, 164);
 
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 40px Inter, system-ui, sans-serif'; ctx.fillText(brand.slice(0, 28), 54, 78);
-        ctx.fillStyle = '#c7d2fe'; ctx.font = '700 28px Inter, system-ui, sans-serif'; ctx.fillText(cls.name.slice(0, 38), 54, 126);
+        const textX = logoImg ? 174 : 54;
+        if (logoImg) drawLogoBadgeOnCanvas(ctx, logoImg, 48, 30, 104);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 38px Inter, system-ui, sans-serif'; ctx.fillText(brand.slice(0, logoImg ? 23 : 28), textX, 78);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '700 26px Inter, system-ui, sans-serif'; ctx.fillText(cls.name.slice(0, logoImg ? 32 : 38), textX, 124);
 
         const passLbl = `${appData.activeYear} PASS`;
         ctx.font = '900 24px Inter, system-ui, sans-serif';
@@ -4365,7 +4422,8 @@ function doPost(e) {
 
     let receiptModalState = { studentId: null, ym: null, blob: null, filename: '' };
 
-    function generateReceiptPngBlob(studentId, ym) {
+    async function generateReceiptPngBlob(studentId, ym) {
+      const logoImg = await loadBrandLogoImage();
       return new Promise((resolve, reject) => {
         const s = appData.students.find(x => x.id === studentId);
         if (!s) return reject(new Error('Student not found'));
@@ -4422,12 +4480,14 @@ function doPost(e) {
           ctx.fillStyle = hdrGrad;
           ctx.fillRect(0, 0, W, 168);
 
+          const rTextX = logoImg ? 174 : 54;
+          if (logoImg) drawLogoBadgeOnCanvas(ctx, logoImg, 48, 32, 104);
           ctx.fillStyle = '#ffffff';
-          ctx.font = '900 38px Inter, system-ui, sans-serif';
-          ctx.fillText(brand.slice(0, 30), 54, 76);
+          ctx.font = '900 36px Inter, system-ui, sans-serif';
+          ctx.fillText(brand.slice(0, logoImg ? 24 : 30), rTextX, 78);
           ctx.fillStyle = '#a7f3d0';
-          ctx.font = '700 24px Inter, system-ui, sans-serif';
-          ctx.fillText('OFFICIAL VERIFIED PAYMENT RECEIPT', 54, 124);
+          ctx.font = '700 22px Inter, system-ui, sans-serif';
+          ctx.fillText('OFFICIAL VERIFIED PAYMENT RECEIPT', rTextX, 124);
 
           // Verified seal pill
           const sealText = '✓ INSTRUCTOR VERIFIED';
@@ -4761,7 +4821,7 @@ function doPost(e) {
       document.getElementById('btn-cloud-push').addEventListener('click', () => {
         if (!isCloudConfigured()) { showToast('Connect URL & PIN first.', 'warn'); return; }
         askConfirm('Push Local Data to Sheet', 'Overwrite Google Sheet tabs with local device data?', () => {
-          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), logs: appData.logs } }, false);
+          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), logs: appData.logs } }, false);
         });
       });
       document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
@@ -5131,6 +5191,45 @@ function doPost(e) {
       });
 
       // Print Studio events
+      document.getElementById('brand-logo-file-input').addEventListener('change', (e) => {
+        if (currentRole === 'manager') return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 200;
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const cw = Math.max(1, Math.round((img.width || maxDim) * scale));
+            const ch = Math.max(1, Math.round((img.height || maxDim) * scale));
+            const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+            const cx = c.getContext('2d');
+            cx.drawImage(img, 0, 0, cw, ch);
+            let dataUrl = c.toDataURL('image/png');
+            if (dataUrl.length > 44000) dataUrl = c.toDataURL('image/jpeg', 0.82);
+            appData.brandLogo = dataUrl;
+            saveData();
+            updateBrandLogoUI();
+            renderPrintStudio();
+            scheduleSettingsSync();
+            showToast('Logo added to ID Cards & Receipts!', 'success');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-remove-brand-logo').addEventListener('click', () => {
+        if (currentRole === 'manager') return;
+        appData.brandLogo = '';
+        saveData();
+        updateBrandLogoUI();
+        renderPrintStudio();
+        scheduleSettingsSync();
+        showToast('Brand logo removed.', 'info');
+      });
+
       document.getElementById('print-brand-input').addEventListener('input', (e) => {
         appData.brandName = e.target.value.trim() || 'Tuition Pass Pro';
         document.getElementById('header-brand-name').textContent = appData.brandName;
