@@ -1204,8 +1204,8 @@
             <button type="button" id="btn-hw-mark-unchecked-red" class="min-h-[38px] bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
               <i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i> Mark Unchecked as Red
             </button>
-            <button type="button" id="btn-hw-delete-active" class="min-h-[38px] bg-slate-800 hover:bg-rose-600/20 border border-slate-700 text-slate-400 hover:text-rose-300 font-bold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1" title="Delete selected homework">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <button type="button" id="btn-hw-delete-active" class="min-h-[38px] bg-slate-800 hover:bg-rose-600/20 border border-slate-700 text-rose-400 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5" title="Delete selected homework">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
             </button>
           </div>
         </div>
@@ -1923,6 +1923,14 @@ function doPost(e) {
       });
       resetTab('Payments', PAY_HEADERS, payRows);
       resetTab('Attendance', ['Key', 'StudentID', 'Date', 'Status'], attRows);
+      const hwRows = [];
+      (d.homeworks || []).forEach(hw => {
+        hwRows.push([hw.id + '|__META__', hw.id, hw.classId || '', hw.title || 'Homework', "'" + (hw.date || ''), '__META__', 'meta']);
+        Object.keys(hw.marks || {}).forEach(sid => {
+          if (hw.marks[sid]) hwRows.push([hw.id + '|' + sid, hw.id, hw.classId || '', hw.title || 'Homework', "'" + (hw.date || ''), sid, hw.marks[sid]]);
+        });
+      });
+      resetTab('Homework', HW_HEADERS, hwRows);
       resetTab('Logs', ['LogID', 'Date', 'Time', 'Type', 'Message'], (d.logs || []).slice().reverse().map(l => [l.id, "'" + l.date, l.ts, l.type, l.text]));
     }
     return jsonOut({ ok: true, role: role });
@@ -4753,7 +4761,7 @@ function doPost(e) {
       document.getElementById('btn-cloud-push').addEventListener('click', () => {
         if (!isCloudConfigured()) { showToast('Connect URL & PIN first.', 'warn'); return; }
         askConfirm('Push Local Data to Sheet', 'Overwrite Google Sheet tabs with local device data?', () => {
-          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, logs: appData.logs } }, false);
+          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), logs: appData.logs } }, false);
         });
       });
       document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
@@ -4888,7 +4896,7 @@ function doPost(e) {
         if (!hw) { showToast('Create or select a homework first.', 'warn'); return; }
         const unchecked = appData.students.filter(s => s.classId === hw.classId && !(hw.marks && hw.marks[s.id]));
         if (unchecked.length === 0) { showToast('Every student is already marked!', 'info'); return; }
-        openConfirmModal('Mark Unchecked as Red?', `Mark ${unchecked.length} unchecked student(s) as RED (Not Done) for "${hw.title}"?`, () => {
+        askConfirm('Mark Unchecked as Red?', `Mark ${unchecked.length} unchecked student(s) as RED (Not Done) for "${hw.title}"?`, () => {
           if (!hw.marks) hw.marks = {};
           unchecked.forEach(s => { hw.marks[s.id] = 'red'; });
           const logText = `[${roleLabel()}] Marked ${unchecked.length} unchecked students RED for "${hw.title}"`;
@@ -4903,7 +4911,7 @@ function doPost(e) {
         if (currentRole === 'manager') return;
         const hw = getActiveHomeworkForBatch();
         if (!hw) return;
-        openConfirmModal('Delete Homework?', `Delete "${hw.title}" and all its color marks?`, () => {
+        askConfirm('Delete Homework?', `Delete "${hw.title}" and all its color marks?`, () => {
           appData.homeworks = ensureHomeworksArray().filter(h => h.id !== hw.id);
           activeHomeworkId = '';
           const logText = `[${roleLabel()}] Deleted homework "${hw.title}"`;
