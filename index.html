@@ -403,6 +403,15 @@
     <!-- ========================================================= -->
     <!-- TAB 1: GATE CHECK-IN (DUAL-VERIFIED FEE & ATTENDANCE)     -->
     <!-- ========================================================= -->
+    <!-- PAST-MONTH VIEWING NOTICE BANNER -->
+    <div id="past-month-banner" class="hidden bg-amber-950/50 border border-amber-500/40 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+      <div class="flex items-center gap-2 text-amber-200 font-bold">
+        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+        <span id="past-month-banner-text">Viewing past month records</span>
+      </div>
+      <button type="button" id="btn-jump-current-month" class="min-h-[32px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1 rounded-lg text-[11px] shrink-0">Jump to Current Month</button>
+    </div>
+
     <section id="tab-checkin" class="tab-content space-y-4">
       <!-- Live Session Mini Bar (Role-Aware: No LKR for Manager/Instructor!) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
@@ -573,6 +582,9 @@
             </div>
             <button type="button" id="btn-mark-all-present" class="min-h-[40px] bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-bold px-3 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
               <i data-lucide="check-check" class="w-3.5 h-3.5"></i> Mark All Present
+            </button>
+            <button type="button" id="btn-reset-day-attendance" class="min-h-[40px] bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 font-bold px-3 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Day
             </button>
             <button type="button" id="btn-export-attendance-csv" class="min-h-[40px] bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-2 rounded-xl text-xs transition-all flex items-center gap-1.5">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Day CSV
@@ -957,6 +969,20 @@
             <div id="activity-log-list" class="space-y-1.5 max-h-[280px] overflow-y-auto pr-1"></div>
           </div>
         </div>
+      </div>
+
+      <!-- PAST-MONTH UNPAID ARREARS ALERT (INSTRUCTOR & TEACHER ONLY) -->
+      <div data-roles="instructor,teacher" class="bg-slate-900 border border-rose-500/30 p-4 sm:p-5 rounded-2xl space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400"></i> Past-Month Unpaid Arrears
+            </h3>
+            <p class="text-[11px] text-slate-400">Students who did not complete payment for earlier active month(s) before <span class="active-ym-label font-bold"></span>.</p>
+          </div>
+          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30" id="dash-past-arrears-count">0 students</span>
+        </div>
+        <div id="dash-past-arrears-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
       </div>
 
       <!-- WEBSITE SLIP / RECEIPT VERIFIER (INSTRUCTOR & TEACHER ONLY) -->
@@ -1819,6 +1845,12 @@ function doPost(e) {
         upsertByKey(sh, sid + '|' + body.date, [sid + '|' + body.date, sid, "'" + body.date, body.status]);
       });
       appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'clearBatchAttendance') {
+      const sh = getOrCreateSheet(ss, 'Attendance', ['Key', 'StudentID', 'Date', 'Status']);
+      (body.studentIds || []).forEach(sid => {
+        deleteByKey(sh, sid + '|' + body.date, 0);
+      });
+      appendLog(ss, 'attendance', body.logText);
     } else if (action === 'savePayment') {
       const sh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
       const p = body.payment || {};
@@ -2075,6 +2107,41 @@ function doPost(e) {
     }
     function safeDomId(str) { return String(str || '').replace(/[^a-zA-Z0-9_-]/g, '_'); }
     function getActiveYM() { return `${appData.activeYear}-${appData.activeMonth}`; }
+
+    function getTrackedMonthsBeforeActive() {
+      const curIdx = MONTHS.indexOf(appData.activeMonth);
+      if (curIdx <= 0) return [];
+      const activeYms = [];
+      for (let i = 0; i < curIdx; i++) {
+        const ym = `${appData.activeYear}-${MONTHS[i]}`;
+        const hasActivity = appData.students.some(s => {
+          if (s.payments && s.payments[ym]) return true;
+          if (s.attendance && Object.keys(s.attendance).some(k => k.startsWith(ym + '-'))) return true;
+          return false;
+        });
+        if (hasActivity) activeYms.push(ym);
+      }
+      return activeYms;
+    }
+
+    function getPastUnpaidMonths(student) {
+      if (!student || student.feeTier === 'free') return [];
+      const priorYms = getTrackedMonthsBeforeActive();
+      return priorYms.filter(ym => getPaymentState(student.payments && student.payments[ym]) !== 'confirmed');
+    }
+
+    function updatePastMonthBanner() {
+      const banner = document.getElementById('past-month-banner');
+      if (!banner) return;
+      const curr = getCurrentCalendarYM();
+      const isDifferent = appData.activeYear !== curr.year || appData.activeMonth !== curr.month;
+      banner.classList.toggle('hidden', !isDifferent);
+      if (isDifferent) {
+        document.getElementById('past-month-banner-text').textContent =
+          `Viewing historical records for ${appData.activeMonth} ${appData.activeYear} (Today is ${curr.month} ${curr.year})`;
+        document.getElementById('btn-jump-current-month').textContent = `Back to ${curr.month} ${curr.year}`;
+      }
+    }
     function getClassById(classId) { return appData.classes.find(c => c.id === classId) || { id: '', name: 'Unassigned', fee: 0 }; }
     function getExpectedFee(student) {
       const cls = getClassById(student.classId);
@@ -2637,18 +2704,28 @@ function doPost(e) {
       showPinLockScreen();
     }
 
+    function getCurrentCalendarYM() {
+      const now = new Date();
+      return { year: String(now.getFullYear()), month: MONTHS[now.getMonth()] };
+    }
+
     function loadData() {
+      const curr = getCurrentCalendarYM();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.classes) && Array.isArray(parsed.students)) {
             appData = Object.assign(makeDefaultData(), parsed);
+            appData.activeYear = curr.year;
+            appData.activeMonth = curr.month;
             return;
           }
         }
       } catch (e) {}
       appData = makeDefaultData();
+      appData.activeYear = curr.year;
+      appData.activeMonth = curr.month;
       saveData();
     }
     function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {} }
@@ -2762,6 +2839,7 @@ function doPost(e) {
 
     function renderAll() {
       updateActiveYmLabels();
+      updatePastMonthBanner();
       updateWarningBadges();
       updateDaySelectorUI();
       renderGateStats();
@@ -2925,12 +3003,15 @@ function doPost(e) {
       }
 
       const st = getPaymentState(student.payments && student.payments[getActiveYM()]);
-      playTone(st === 'confirmed' ? 'ok' : 'warn');
-      const statusMsg = st === 'confirmed' ? 'CONFIRMED PAID & Checked In'
+      const pastUnpaid = getPastUnpaidMonths(student);
+      const hasPastDue = pastUnpaid.length > 0;
+      playTone(st === 'confirmed' && !hasPastDue ? 'ok' : 'warn');
+      let statusMsg = st === 'confirmed' ? 'CONFIRMED PAID & Checked In'
         : st === 'waiting' ? 'Manager Paid — Waiting Instructor Confirm'
         : st === 'mismatch' ? 'MISMATCH: Manager Missed Fee!'
         : `UNPAID for ${appData.activeMonth}`;
-      showToast(`${student.name} — ${statusMsg}`, st === 'confirmed' ? 'success' : 'warn');
+      if (hasPastDue) statusMsg += ` • PAST DUE: ${pastUnpaid.join(', ')}`;
+      showToast(`${student.name} — ${statusMsg}`, (st === 'confirmed' && !hasPastDue) ? 'success' : 'error');
 
       selectedStudentId = student.id;
       renderAll();
@@ -3099,7 +3180,21 @@ function doPost(e) {
         `;
       }).join('');
 
+      const pastDueYms = getPastUnpaidMonths(student);
+      const pastDueBannerHtml = pastDueYms.length > 0 ? `
+        <div class="p-3 rounded-xl border bg-rose-950/60 border-rose-500/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-rose-200 flex items-center gap-2">
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-400 shrink-0"></i>
+            <span>PAST DUE: Unpaid for <strong>${pastDueYms.map(escapeHtml).join(', ')}</strong></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${pastDueYms.map(pym => `<button type="button" data-open-pay-modal="${escapeHtml(student.id)}" data-pay-ym="${escapeHtml(pym)}" class="min-h-[32px] bg-rose-600 hover:bg-rose-500 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">Pay ${escapeHtml(pym)}</button>`).join('')}
+          </div>
+        </div>
+      ` : '';
+
       card.innerHTML = `
+        ${pastDueBannerHtml}
         <div class="p-3.5 sm:p-4 rounded-2xl border ${bannerCls}">
           <div class="flex flex-wrap items-start justify-between gap-2.5">
             <div class="min-w-0">
@@ -3780,6 +3875,7 @@ function doPost(e) {
                   <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="font-bold text-xs text-white hover:text-indigo-300 underline decoration-slate-700 underline-offset-2 text-left">${escapeHtml(s.name)}</button>
                     <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${b.cls}">${b.text}</span>
+                    ${(() => { const pd = getPastUnpaidMonths(s); return pd.length ? `<span class="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white">PAST DUE: ${pd.map(m => m.split('-')[1]).join(', ')}</span>` : ''; })()}
                   </div>
                   <p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.id)} • ${escapeHtml(cls.name)}</p>
                 </div>
@@ -3804,6 +3900,7 @@ function doPost(e) {
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="font-bold text-xs text-white hover:text-indigo-300 underline decoration-slate-700 underline-offset-2 text-left">${escapeHtml(s.name)}</button>
                 <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded border ${b.cls}">${b.text}</span>
+                ${(() => { const pd = getPastUnpaidMonths(s); return pd.length ? `<span class="text-[9.5px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white">PAST DUE: ${pd.map(m => m.split('-')[1]).join(', ')}</span>` : ''; })()}
                 <span class="text-[10px] font-semibold text-slate-400">(${ms.present}P / ${ms.absent}A this mo)</span>
               </div>
               <p class="text-[11px] text-slate-400 truncate">${escapeHtml(s.id)} • ${escapeHtml(cls.name)}</p>
@@ -3838,6 +3935,35 @@ function doPost(e) {
       document.getElementById('dash-view-manager').classList.toggle('hidden', currentRole !== 'manager');
       document.getElementById('dash-view-instructor').classList.toggle('hidden', currentRole !== 'instructor');
       document.getElementById('dash-view-teacher').classList.toggle('hidden', currentRole !== 'teacher');
+
+      if (currentRole !== 'manager') {
+        const arrearsList = getFilteredStudents()
+          .map(s => ({ student: s, months: getPastUnpaidMonths(s) }))
+          .filter(x => x.months.length > 0);
+        const cntEl = document.getElementById('dash-past-arrears-count');
+        const listEl = document.getElementById('dash-past-arrears-list');
+        if (cntEl) cntEl.textContent = `${arrearsList.length} student${arrearsList.length === 1 ? '' : 's'}`;
+        if (listEl) {
+          listEl.innerHTML = arrearsList.length === 0
+            ? '<p class="text-xs text-emerald-400 text-center py-4 font-semibold">No unpaid arrears from previous months!</p>'
+            : arrearsList.map(({ student: s, months }) => {
+                const cls = getClassById(s.classId);
+                const waMsg = `Fee Reminder (${appData.brandName || 'Chemistry Online Guru'}): ${s.name} (${s.id}) still has unpaid class fee(s) for ${months.join(', ')} (${cls.name}). Please settle at your earliest convenience.`;
+                return `
+                  <div class="p-2.5 bg-slate-950 border border-rose-500/30 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="font-bold text-white hover:text-indigo-300 truncate block text-left">${escapeHtml(s.name)}</button>
+                      <div class="text-[10px] text-rose-400 font-bold">${escapeHtml(s.id)} • Owes: ${months.map(escapeHtml).join(', ')}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <a href="${buildWaUrl(s.parentPhone || s.phone, waMsg)}" target="_blank" rel="noopener noreferrer" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1"><i data-lucide="message-circle" class="w-3 h-3"></i> Remind</a>
+                      <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">Desk</button>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+        }
+      }
 
       const list = getFilteredStudents();
       const ym = getActiveYM();
@@ -5074,13 +5200,34 @@ function doPost(e) {
         const btn = e.target.closest('[data-sheet-att]');
         if (btn) markStudentAttendance(btn.dataset.sheetAtt, getActiveDayKey(), btn.dataset.sheetStatus);
       });
+      document.getElementById('btn-jump-current-month').addEventListener('click', () => {
+        const curr = getCurrentCalendarYM();
+        appData.activeYear = curr.year;
+        appData.activeMonth = curr.month;
+        saveData();
+        populateGlobalControls();
+        renderAll();
+        showToast(`Switched to ${curr.month} ${curr.year}`, 'info');
+      });
+
       document.getElementById('btn-mark-all-present').addEventListener('click', () => {
         const d = getActiveDayKey();
         const list = getFilteredStudents();
         list.forEach(s => { if (!s.attendance) s.attendance = {}; s.attendance[d] = 'present'; });
         const logText = `[${roleLabel()}] marked all ${list.length} students Present (${d})`;
-        addLog('attendance', logText); saveData(); showToast(`Marked ${list.length} Present for Day ${activeClassDay}`, 'success'); renderAll();
+        addLog('attendance', logText); saveData(); showToast(`Marked ${list.length} Present for Day ${activeClassDay} (${appData.activeMonth})`, 'success'); renderAll();
         cloudPost({ action: 'markBatchAttendance', date: d, status: 'present', studentIds: list.map(s => s.id), logText }, true);
+      });
+
+      document.getElementById('btn-reset-day-attendance').addEventListener('click', () => {
+        const d = getActiveDayKey();
+        const list = getFilteredStudents();
+        askConfirm('Reset Day Attendance?', `Clear all attendance marks for Day ${activeClassDay} (${appData.activeMonth} ${appData.activeYear}) across ${list.length} student(s)?`, () => {
+          list.forEach(s => { if (s.attendance && s.attendance[d]) delete s.attendance[d]; });
+          const logText = `[${roleLabel()}] reset attendance for Day ${activeClassDay} (${d})`;
+          addLog('attendance', logText); saveData(); showToast(`Reset Day ${activeClassDay} attendance`, 'warn'); renderAll();
+          cloudPost({ action: 'clearBatchAttendance', date: d, studentIds: list.map(s => s.id), logText }, true);
+        });
       });
       document.getElementById('btn-export-attendance-csv').addEventListener('click', exportAttendanceCSV);
 
