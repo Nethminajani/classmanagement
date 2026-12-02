@@ -206,16 +206,21 @@
     body.studio-light .rounded-2xl { border-radius: 0.75rem !important; }
     body.studio-light .bg-black\/25 { background-color: rgba(15, 23, 42, 0.08) !important; }
 
-    /* Protect Debit-Card Pass header colors from light overrides */
-    body.studio-light .debit-card-pass .bg-gradient-to-r { background: linear-gradient(to right, #0f172a, #1e293b) !important; }
-    body.studio-light .debit-card-pass .text-indigo-200 { color: #cbd5e1 !important; }
-    body.studio-light .debit-card-pass .text-indigo-600 { color: #0f172a !important; }
+    /* Protect Charcoal & Champagne-Gold Pass colors from studio-light overrides */
+    body.studio-light .debit-card-pass { background-color: #262523 !important; color: #ffffff !important; border-color: #d4af6a !important; }
+    body.studio-light .debit-card-pass .pass-gold-stripe { background: linear-gradient(90deg, #c8a25e 0%, #f3d79e 50%, #c8a25e 100%) !important; }
+    body.studio-light .debit-card-pass .pass-gold-text { color: #efd298 !important; }
+    body.studio-light .debit-card-pass .pass-white-text { color: #ffffff !important; }
+    body.studio-light .debit-card-pass .pass-qr-box { background-color: #ffffff !important; color: #18181b !important; }
+    body.studio-light .debit-card-pass .pass-qr-label { color: #18181b !important; }
+    body.studio-light .debit-card-pass .pass-month-cell { background-color: #ffffff !important; border-color: #ffffff !important; color: #18181b !important; }
+    body.studio-light .debit-card-pass .pass-tier-pill { background-color: transparent !important; border-color: #e6c486 !important; color: #f3d79e !important; }
 
 
-    /* Debit Card Size Pass (ISO ID-1: 85.6mm x 54mm) */
+    /* 9cm x 5cm Student Pass (90mm x 50mm) */
     .debit-card-pass {
-      width: 85.6mm;
-      height: 54mm;
+      width: 90mm;
+      height: 50mm;
       box-sizing: border-box;
       break-inside: avoid;
       page-break-inside: avoid;
@@ -242,7 +247,17 @@
       animation: popIn 0.2s ease-out forwards;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 7mm 10mm;
+    }
+
     @media print {
+      body, html {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       body * { visibility: hidden !important; }
       #print-studio-container, #print-studio-container * { visibility: visible !important; }
       #print-studio-container {
@@ -252,17 +267,29 @@
         width: 100% !important;
         background: #ffffff !important;
         color: #000000 !important;
-        padding: 4mm !important;
+        padding: 0 !important;
         margin: 0 !important;
         border: none !important;
+        overflow: visible !important;
       }
       #square-cards-grid {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: flex-start !important;
-        gap: 6mm !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, 90mm) !important;
+        column-gap: 5mm !important;
+        row-gap: 4mm !important;
+        justify-content: center !important;
+        align-content: start !important;
+      }
+      .print-card-wrap {
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
       .debit-card-pass {
+        width: 90mm !important;
+        height: 50mm !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
         box-shadow: none !important;
@@ -1121,7 +1148,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4 no-print">
           <div>
             <h2 class="font-bold text-white text-sm flex items-center gap-2">
-              <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i> Debit-Card Pass Studio (85.6mm × 54mm)
+              <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i> Student Pass Studio (9cm × 5cm)
             </h2>
             <p class="text-[11px] text-slate-400">Wallet-sized debit card pass with large scannable QR, Save PNG &amp; WhatsApp Share</p>
           </div>
@@ -4442,39 +4469,40 @@ function doPost(e) {
     /* ========================================================= */
     function buildDebitCardHtml(s, qrTargetId) {
       const cls = getClassById(s.classId);
-      const brand = appData.brandName || 'TUITION PASS PRO';
-      const tierLbl = String(s.feeTier || 'full').toUpperCase();
+      const brand = appData.brandName || 'CHEMISTRY ONLINE GURU';
+      const tierLbl = `${String(s.feeTier || 'full').toUpperCase()} CARD`;
+      const defaultFlaskSvg = `<svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 shrink-0" stroke="#efd298" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8.5A2 2 0 0 0 6.7 20.5h10.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9" stroke="#efd298"/></svg>`;
       return `
-        <div class="debit-card-pass bg-white text-slate-900 rounded-[12px] border border-slate-300 shadow-xl overflow-hidden flex flex-col justify-between relative">
-          <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-800 text-white px-2.5 py-1.5 flex items-center justify-between gap-2">
+        <div class="debit-card-pass rounded-[12px] shadow-xl overflow-hidden flex flex-col relative" style="background-color:#262523;color:#ffffff;border:1.5px solid #d4af6a;">
+          <div class="pass-gold-stripe w-full h-[2.6mm] shrink-0" style="background:linear-gradient(90deg,#c8a25e 0%,#f3d79e 50%,#c8a25e 100%);"></div>
+          <div class="flex-1 px-3.5 py-2 flex flex-col justify-between min-w-0">
             <div class="flex items-center gap-2 min-w-0">
-              ${appData.brandLogo ? `<img src="${appData.brandLogo}" alt="Logo" class="w-7 h-7 rounded-md bg-white p-0.5 object-contain shrink-0" />` : ''}
+              ${appData.brandLogo
+                ? `<img src="${appData.brandLogo}" alt="Logo" class="w-6 h-6 rounded-md bg-white p-0.5 object-contain shrink-0" />`
+                : defaultFlaskSvg}
               <div class="min-w-0">
-                <div class="font-black text-[9.5px] tracking-wider uppercase leading-none truncate">${escapeHtml(brand)}</div>
-                <div class="text-[7.5px] text-indigo-200 font-semibold leading-tight truncate mt-0.5">${escapeHtml(cls.name)}</div>
+                <div class="pass-white-text font-black text-[9.5px] tracking-wider uppercase leading-none truncate" style="color:#ffffff;">${escapeHtml(brand)}</div>
+                <div class="pass-gold-text text-[7.5px] font-bold leading-tight truncate mt-0.5" style="color:#efd298;">${escapeHtml(cls.name)}</div>
               </div>
             </div>
-            <span class="text-[7.5px] font-black tracking-widest uppercase bg-white/15 border border-white/25 px-1.5 py-0.5 rounded shrink-0">${escapeHtml(appData.activeYear)} PASS</span>
-          </div>
-          <div class="flex-1 px-3 py-1.5 flex items-center justify-between gap-2 bg-gradient-to-br from-white via-slate-50 to-indigo-50/40">
-            <div class="flex flex-col justify-between h-full flex-1 min-w-0 py-0.5">
-              <div>
-                <div class="text-[6.5px] font-extrabold text-indigo-600 uppercase tracking-wider">Card Holder</div>
-                <div class="font-black text-[12px] text-slate-900 leading-tight break-words mt-0.5">${escapeHtml(s.name)}</div>
-                <div class="text-[8px] font-bold text-slate-600 mt-0.5">${escapeHtml(s.phone)}</div>
-              </div>
-              <div class="space-y-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono font-black text-[8.5px] tracking-wider text-slate-900">${escapeHtml(s.id)}</span>
-                  <span class="text-[6.5px] font-black uppercase bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded">${escapeHtml(tierLbl)}</span>
+
+            <div class="flex items-center justify-between gap-3 flex-1 mt-1">
+              <div class="flex flex-col justify-between h-full flex-1 min-w-0 py-0.5">
+                <div>
+                  <div class="pass-white-text font-black text-[12px] leading-tight break-words" style="color:#ffffff;">${escapeHtml(s.name)}</div>
+                  <div class="pass-gold-text font-mono font-bold text-[9.5px] tracking-wider mt-0.5" style="color:#efd298;">${escapeHtml(s.id)}</div>
+                  <div class="pass-white-text text-[8px] font-bold mt-0.5" style="color:#f4f4f5;">${escapeHtml(s.phone)}</div>
+                  <span class="pass-tier-pill inline-block text-[6.5px] font-extrabold uppercase border rounded-full px-2 py-[1px] mt-1" style="border-color:#e6c486;color:#f3d79e;">${escapeHtml(tierLbl)}</span>
                 </div>
-                <div class="grid grid-cols-6 gap-0.5 text-center text-[5.5px] font-black text-slate-700">
-                  ${MONTHS.map(m => `<div class="border border-slate-400/80 bg-white rounded-[2px] py-[1px]">${m.toUpperCase()}</div>`).join('')}
+                <div class="grid grid-cols-6 gap-[3px] text-center text-[5.8px] font-black mt-1">
+                  ${MONTHS.map(m => `<div class="pass-month-cell rounded-[1.5px] py-[2.5px]" style="background-color:#ffffff;color:#18181b;">${m.toUpperCase()}</div>`).join('')}
                 </div>
               </div>
-            </div>
-            <div class="p-1 bg-white border-2 border-slate-900 rounded-lg shadow-sm shrink-0">
-              <div id="${escapeHtml(qrTargetId)}" class="qr-box-large w-[114px] h-[114px] flex items-center justify-center"></div>
+
+              <div class="pass-qr-box p-1.5 rounded-[10px] shrink-0 flex flex-col items-center justify-center shadow-sm self-center" style="background-color:#ffffff;color:#18181b;">
+                <div id="${escapeHtml(qrTargetId)}" class="qr-box-large w-[96px] h-[96px] flex items-center justify-center"></div>
+                <div class="pass-qr-label text-[6.5px] font-black tracking-widest uppercase mt-1 leading-none" style="color:#18181b;">${escapeHtml(appData.activeYear)} PASS</div>
+              </div>
             </div>
           </div>
         </div>
@@ -4514,7 +4542,7 @@ function doPost(e) {
       if (printList.length === 0) { grid.innerHTML = '<p class="text-xs text-slate-500 py-8">No students available to print.</p>'; return; }
 
       grid.innerHTML = printList.map(s => `
-        <div class="flex flex-col items-center gap-2">
+        <div class="print-card-wrap flex flex-col items-center gap-2">
           ${buildDebitCardHtml(s, `qr-target-${safeDomId(s.id)}`)}
           <div class="no-print grid grid-cols-3 gap-1.5 w-full max-w-[324px]">
             <button type="button" data-download-pass-png="${escapeHtml(s.id)}" class="min-h-[36px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-2 py-1.5 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow"><i data-lucide="download" class="w-3.5 h-3.5"></i> Save PNG</button>
@@ -4605,66 +4633,89 @@ function doPost(e) {
         const qrContainer = document.getElementById(qrElOverride || `qr-target-${safeDomId(s.id)}`) || document.getElementById(`qr-modal-target-${safeDomId(s.id)}`);
         const qrSource = qrContainer ? (qrContainer.querySelector('canvas') || qrContainer.querySelector('img')) : null;
 
-        const W = 1284, H = 810;
+        const W = 1260, H = 700;
         const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        ctx.save(); drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 40); ctx.clip();
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, '#ffffff'); bgGrad.addColorStop(0.6, '#f8fafc'); bgGrad.addColorStop(1, '#eef2ff');
-        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+        ctx.save(); drawRoundedRect(ctx, 10, 10, W - 20, H - 20, 36); ctx.clip();
+        ctx.fillStyle = '#262523'; ctx.fillRect(0, 0, W, H);
 
-        const hdrGrad = ctx.createLinearGradient(0, 0, W, 0);
-        hdrGrad.addColorStop(0, '#0f172a'); hdrGrad.addColorStop(0.55, '#1e293b'); hdrGrad.addColorStop(1, '#334155');
-        ctx.fillStyle = hdrGrad; ctx.fillRect(0, 0, W, 164);
+        // Top champagne-gold horizontal trim bar
+        const topGrad = ctx.createLinearGradient(0, 0, W, 0);
+        topGrad.addColorStop(0, '#c8a25e'); topGrad.addColorStop(0.5, '#f3d79e'); topGrad.addColorStop(1, '#c8a25e');
+        ctx.fillStyle = topGrad; ctx.fillRect(10, 10, W - 20, 34);
 
-        const textX = logoImg ? 174 : 54;
-        if (logoImg) drawLogoBadgeOnCanvas(ctx, logoImg, 48, 30, 104);
-        ctx.fillStyle = '#ffffff'; ctx.font = '900 38px Inter, system-ui, sans-serif'; ctx.fillText(brand.slice(0, logoImg ? 23 : 28), textX, 78);
-        ctx.fillStyle = '#cbd5e1'; ctx.font = '700 26px Inter, system-ui, sans-serif'; ctx.fillText(cls.name.slice(0, logoImg ? 32 : 38), textX, 124);
+        const leftX = 76;
+        if (logoImg) {
+          drawLogoBadgeOnCanvas(ctx, logoImg, leftX, 74, 88);
+        } else {
+          ctx.strokeStyle = '#efd298'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(leftX + 22, 82); ctx.lineTo(leftX + 54, 82);
+          ctx.moveTo(leftX + 30, 82); ctx.lineTo(leftX + 30, 110); ctx.lineTo(leftX + 10, 148);
+          ctx.quadraticCurveTo(leftX + 6, 158, leftX + 16, 158);
+          ctx.lineTo(leftX + 60, 158);
+          ctx.quadraticCurveTo(leftX + 70, 158, leftX + 66, 148);
+          ctx.lineTo(leftX + 46, 110); ctx.lineTo(leftX + 46, 82);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(239, 210, 152, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(leftX + 20, 132); ctx.lineTo(leftX + 56, 132);
+          ctx.lineTo(leftX + 64, 152); ctx.lineTo(leftX + 12, 152); ctx.closePath();
+          ctx.fill();
+        }
 
-        const passLbl = `${appData.activeYear} PASS`;
-        ctx.font = '900 24px Inter, system-ui, sans-serif';
-        const pillW = ctx.measureText(passLbl).width + 44;
-        drawRoundedRect(ctx, W - 54 - pillW, 52, pillW, 56, 14);
-        ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(passLbl, W - 54 - pillW / 2, 89); ctx.textAlign = 'left';
+        const brandX = logoImg ? leftX + 112 : leftX + 94;
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 36px Inter, system-ui, sans-serif';
+        ctx.fillText(brand.slice(0, 30), brandX, 112);
+        ctx.fillStyle = '#efd298'; ctx.font = '700 24px Inter, system-ui, sans-serif';
+        ctx.fillText(cls.name.slice(0, 40), brandX, 150);
 
-        ctx.fillStyle = '#4f46e5'; ctx.font = '800 22px Inter, system-ui, sans-serif'; ctx.fillText('CARD HOLDER', 54, 232);
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 48px Inter, system-ui, sans-serif';
-        const afterNameY = wrapCanvasText(ctx, s.name, 54, 290, 620, 56, 2);
-        ctx.fillStyle = '#475569'; ctx.font = '700 30px Inter, system-ui, sans-serif'; ctx.fillText(s.phone || '', 54, afterNameY + 12);
+        // Student Name, Index, Phone & Tier Pill
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 44px Inter, system-ui, sans-serif';
+        const afterNameY = wrapCanvasText(ctx, s.name, leftX, 256, 660, 52, 2);
 
-        const idY = 505;
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 34px monospace'; ctx.fillText(s.id, 54, idY);
+        const idY = Math.max(afterNameY + 12, 312);
+        ctx.fillStyle = '#efd298'; ctx.font = '800 34px monospace';
+        ctx.fillText(s.id, leftX, idY);
+
+        ctx.fillStyle = '#f4f4f5'; ctx.font = '700 26px Inter, system-ui, sans-serif';
+        ctx.fillText(s.phone || '', leftX, idY + 42);
+
         const tierLbl = `${String(s.feeTier || 'full').toUpperCase()} CARD`;
-        ctx.font = '900 22px Inter, system-ui, sans-serif';
-        const badgeX = Math.min(54 + ctx.measureText(s.id).width + 55, 490);
-        const tierW = ctx.measureText(tierLbl).width + 32;
-        drawRoundedRect(ctx, badgeX, idY - 30, tierW, 40, 10);
-        ctx.fillStyle = '#e0e7ff'; ctx.fill(); ctx.fillStyle = '#3730a3'; ctx.fillText(tierLbl, badgeX + 16, idY - 3);
+        ctx.font = '800 19px Inter, system-ui, sans-serif';
+        const tierW = ctx.measureText(tierLbl).width + 38;
+        drawRoundedRect(ctx, leftX, idY + 62, tierW, 38, 19);
+        ctx.strokeStyle = '#e6c486'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#f3d79e'; ctx.fillText(tierLbl, leftX + 19, idY + 87);
 
-        const gx = 54, gy = 548, cols = 6, gap = 10, cellW = (640 - gap * 5) / 6, cellH = 92;
+        // Crisp 2x6 JAN-DEC Pure White Square Boxes (exact match to Variant B)
+        const gx = leftX, gy = 524, cols = 6, gap = 10, cellW = (646 - gap * 5) / 6, cellH = 62;
         MONTHS.forEach((m, idx) => {
           const x = gx + (idx % cols) * (cellW + gap), y = gy + Math.floor(idx / cols) * (cellH + gap);
-          drawRoundedRect(ctx, x, y, cellW, cellH, 10);
-          ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3; ctx.stroke();
-          ctx.fillStyle = '#1e293b'; ctx.font = '900 22px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(m.toUpperCase(), x + cellW / 2, y + 32);
+          drawRoundedRect(ctx, x, y, cellW, cellH, 3);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+          ctx.fillStyle = '#18181b'; ctx.font = '900 22px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(m.toUpperCase(), x + cellW / 2, y + 40);
         });
         ctx.textAlign = 'left';
 
-        const qrBoxSize = 480, qrBoxX = W - 54 - qrBoxSize, qrBoxY = 230;
-        drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 26);
-        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8; ctx.stroke();
+        // White QR Panel positioned cleanly on the right, aligned with middle/bottom content
+        const qrPanelW = 406, qrPanelH = 434, qrPanelX = W - 64 - qrPanelW, qrPanelY = 200;
+        drawRoundedRect(ctx, qrPanelX, qrPanelY, qrPanelW, qrPanelH, 28);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
         if (qrSource) {
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(qrSource, qrBoxX + 28, qrBoxY + 28, qrBoxSize - 56, qrBoxSize - 56);
+          ctx.drawImage(qrSource, qrPanelX + 34, qrPanelY + 26, qrPanelW - 68, qrPanelW - 68);
           ctx.imageSmoothingEnabled = true;
         }
+        ctx.fillStyle = '#18181b'; ctx.font = '800 22px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${appData.activeYear} PASS`, qrPanelX + qrPanelW / 2, qrPanelY + qrPanelH - 22);
+        ctx.textAlign = 'left';
+
         ctx.restore();
-        drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 40); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 6; ctx.stroke();
+        // Thin champagne-gold outer border around the entire rounded card
+        drawRoundedRect(ctx, 10, 10, W - 20, H - 20, 36); ctx.strokeStyle = '#d4af6a'; ctx.lineWidth = 6; ctx.stroke();
 
         canvas.toBlob((blob) => {
           if (blob) resolve({ blob, filename: `${safeDomId(s.id)}_${s.name.replace(/[^a-z0-9]+/gi, '_')}_Pass.png`, student: s });
