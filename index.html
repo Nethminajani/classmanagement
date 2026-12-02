@@ -90,6 +90,7 @@
     body.studio-light #payment-modal,
     body.studio-light #enrolled-pass-modal,
     body.studio-light #receipt-card-modal,
+    body.studio-light #payment-confirmed-modal,
     body.studio-light #confirm-modal,
     body.studio-light #mobile-more-sheet { background-color: rgba(24, 24, 27, 0.45) !important; }
     body.studio-light #camera-placeholder { background-color: #f8f8f7 !important; }
@@ -210,6 +211,7 @@
     body.studio-light .debit-card-pass .text-indigo-200 { color: #cbd5e1 !important; }
     body.studio-light .debit-card-pass .text-indigo-600 { color: #0f172a !important; }
 
+
     /* Debit Card Size Pass (ISO ID-1: 85.6mm x 54mm) */
     .debit-card-pass {
       width: 85.6mm;
@@ -293,14 +295,7 @@
           <i data-lucide="arrow-right" class="w-4 h-4"></i> Sign In
         </button>
       </form>
-      <div class="pt-3 border-t border-slate-800 space-y-2">
-        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Offline / Preview Mode</p>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" data-offline-role="manager" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30">Manager</button>
-          <button type="button" data-offline-role="instructor" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30">Instructor</button>
-          <button type="button" data-offline-role="teacher" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Teacher</button>
-        </div>
-      </div>
+
     </div>
   </div>
 
@@ -1029,6 +1024,10 @@
           <form id="student-form" class="space-y-3">
             <input type="hidden" id="edit-student-id" />
             <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Class Batch / Exam Year *</label>
+              <select id="student-class-input" required class="w-full min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
+            <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="block text-[11px] font-semibold text-slate-400">Student Index Number *</label>
                 <div class="flex items-center gap-1" id="index-prefix-chips">
@@ -1038,7 +1037,7 @@
                 </div>
               </div>
               <input type="text" id="student-id-input" required placeholder="e.g. J2028001, EMA2028001, BN2028001" class="w-full min-h-[40px] bg-slate-950 border border-slate-700 text-white font-mono font-bold uppercase rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <p class="text-[10px] text-slate-500 mt-1">Tap J / EMA / BN to auto-generate next index, or type your own.</p>
+              <p class="text-[10px] text-slate-500 mt-1">Select batch/year first, then tap J / EMA / BN or type your own index.</p>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Full Student Name *</label>
@@ -1055,16 +1054,16 @@
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Class Batch *</label>
-              <select id="student-class-input" required class="w-full min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            </div>
-            <div>
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Card Type / Fee Plan</label>
               <select id="student-feetier-input" class="w-full min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="full">Full Card (100% Fee)</option>
                 <option value="half">Half Card (50% Fee)</option>
                 <option value="free">Free Card (LKR 0)</option>
               </select>
+            </div>
+            <div id="student-extra-batches-wrap" class="space-y-1.5">
+              <label class="block text-[11px] font-semibold text-slate-400">Also Enrolled In (Optional — Shared Fee)</label>
+              <div id="student-extra-batches-list" class="grid grid-cols-1 gap-1.5 bg-slate-950 border border-slate-700 rounded-xl p-2.5"></div>
             </div>
             <button type="submit" id="btn-submit-student" class="w-full min-h-[44px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2">
               <i data-lucide="plus-circle" class="w-4 h-4"></i> Register &amp; Generate Pass
@@ -1643,6 +1642,39 @@
     </div>
   </div>
 
+  <!-- MODAL: PAYMENT CONFIRMED MESSAGE & 1-TAP WHATSAPP -->
+  <div id="payment-confirmed-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden no-print">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-2xl relative animate-pop">
+      <button type="button" id="btn-close-confirmed-modal" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="text-center space-y-1">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+          <i data-lucide="badge-check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-extrabold text-white text-base">Payment Confirmed!</h3>
+        <p class="text-xs font-semibold text-emerald-400" id="confirmed-modal-student">Student • Month</p>
+        <p class="text-[11px] text-slate-400" id="confirmed-modal-meta">Manager ✓ + Instructor ✓ • Verify Code: COG-...</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="confirmed-modal-msg" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Confirmation Message</label>
+        <textarea id="confirmed-modal-msg" rows="4" class="w-full bg-slate-950 border border-slate-700 text-slate-200 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" id="btn-confirmed-send-wa" class="min-h-[44px] bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> Send WhatsApp
+        </button>
+        <button type="button" id="btn-confirmed-open-png" class="min-h-[44px] bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow flex items-center justify-center gap-1.5">
+          <i data-lucide="file-badge-2" class="w-4 h-4"></i> Receipt Card (PNG)
+        </button>
+      </div>
+      <button type="button" id="btn-confirmed-done" class="w-full min-h-[40px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold px-3 py-2 rounded-xl text-xs">Done</button>
+    </div>
+  </div>
+
   <!-- MODAL: IN-PAGE CONFIRMATION -->
   <div id="confirm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-pop">
@@ -2142,16 +2174,57 @@ function doPost(e) {
         document.getElementById('btn-jump-current-month').textContent = `Back to ${curr.month} ${curr.year}`;
       }
     }
-    function getClassById(classId) { return appData.classes.find(c => c.id === classId) || { id: '', name: 'Unassigned', fee: 0 }; }
+    let deskBatchOverride = ''; // Optional per-card batch view when top bar is ALL
+
+    function getStudentClassIds(student) {
+      if (!student || !student.classId) return [];
+      const parts = String(student.classId).split(',').map(x => x.trim()).filter(Boolean);
+      return [...new Set(parts)];
+    }
+    function getStudentPrimaryClassId(student) {
+      return getStudentClassIds(student)[0] || '';
+    }
+    function studentInClass(student, cid) {
+      if (!cid || cid === 'ALL') return true;
+      return getStudentClassIds(student).includes(cid);
+    }
+    function getClassById(classId) {
+      const primary = String(classId || '').split(',')[0].trim();
+      return appData.classes.find(c => c.id === primary) || { id: '', name: 'Unassigned', fee: 0 };
+    }
+    function getStudentBatchNames(student) {
+      return getStudentClassIds(student).map(id => getClassById(id).name);
+    }
+    function getEffectiveBatchForStudent(student, overrideBatchId = null) {
+      const ids = getStudentClassIds(student);
+      if (overrideBatchId && ids.includes(overrideBatchId)) return overrideBatchId;
+      if (appData.activeClassId && appData.activeClassId !== 'ALL' && ids.includes(appData.activeClassId)) {
+        return appData.activeClassId;
+      }
+      return ids[0] || '';
+    }
+    function getAttendanceKeyForStudent(student, dayNum = activeClassDay, overrideBatchId = null) {
+      const ym = getActiveYM();
+      const primary = getStudentPrimaryClassId(student);
+      const target = getEffectiveBatchForStudent(student, overrideBatchId);
+      if (!target || target === primary) return `${ym}-D${dayNum}`;
+      return `${target}::${ym}-D${dayNum}`;
+    }
+    function getStudentMonthDayKeys(student, overrideBatchId = null) {
+      return [1, 2, 3, 4].map(n => ({
+        num: n, label: `Day ${n}`, short: `D${n}`,
+        key: getAttendanceKeyForStudent(student, n, overrideBatchId)
+      }));
+    }
     function getExpectedFee(student) {
-      const cls = getClassById(student.classId);
+      const cls = getClassById(getStudentPrimaryClassId(student));
       if (student.feeTier === 'free') return 0;
       if (student.feeTier === 'half') return Math.round(cls.fee / 2);
       return cls.fee;
     }
     function getFilteredStudents() {
       if (!appData.activeClassId || appData.activeClassId === 'ALL') return appData.students;
-      return appData.students.filter(s => s.classId === appData.activeClassId);
+      return appData.students.filter(s => studentInClass(s, appData.activeClassId));
     }
     function roleLabel(role = currentRole) {
       return role === 'teacher' ? 'Teacher' : role === 'instructor' ? 'Instructor' : 'Manager';
@@ -2212,8 +2285,9 @@ function doPost(e) {
       return `${getActiveYM()}-D${activeClassDay}`;
     }
 
-    function computeMonthAttendanceStats(student) {
-      const dayKeys = getMonthDayKeys();
+    function computeMonthAttendanceStats(student, overrideBatchId = null) {
+      const targetBatch = getEffectiveBatchForStudent(student, overrideBatchId);
+      const dayKeys = getStudentMonthDayKeys(student, targetBatch);
       let present = 0, late = 0, absent = 0, marked = 0;
       dayKeys.forEach(d => {
         const st = student.attendance && student.attendance[d.key];
@@ -2221,11 +2295,13 @@ function doPost(e) {
         else if (st === 'late') { late++; marked++; }
         else if (st === 'absent') { absent++; marked++; }
       });
-      // Count explicitly absent OR unmarked days only when that day has been held by the batch
-      const batchStudents = appData.students.filter(x => x.classId === student.classId);
+      const batchStudents = appData.students.filter(x => studentInClass(x, targetBatch));
       let heldDays = 0, effectiveAbsent = 0;
       dayKeys.forEach(d => {
-        const anyMarked = batchStudents.some(x => x.attendance && x.attendance[d.key]);
+        const anyMarked = batchStudents.some(x => {
+          const k = getAttendanceKeyForStudent(x, d.num, targetBatch);
+          return x.attendance && x.attendance[k];
+        });
         if (anyMarked) {
           heldDays++;
           const st = (student.attendance && student.attendance[d.key]) || 'absent';
@@ -2244,7 +2320,8 @@ function doPost(e) {
       el.innerHTML = dayKeys.map(d => {
         let p = 0, l = 0, a = 0;
         list.forEach(s => {
-          const st = s.attendance && s.attendance[d.key];
+          const k = getAttendanceKeyForStudent(s, d.num);
+          const st = s.attendance && s.attendance[k];
           if (st === 'present') p++;
           else if (st === 'late') l++;
           else a++;
@@ -2554,7 +2631,8 @@ function doPost(e) {
         const activeEl = document.activeElement;
         const isTyping = activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
         const modalOpen = !document.getElementById('payment-modal').classList.contains('hidden')
-          || !document.getElementById('receipt-card-modal').classList.contains('hidden');
+          || !document.getElementById('receipt-card-modal').classList.contains('hidden')
+          || !document.getElementById('payment-confirmed-modal').classList.contains('hidden');
         const recentWrite = (Date.now() - lastLocalWriteAt) < 4500;
         if (!isTyping && !modalOpen && !isCloudBusy && pendingWriteCount === 0 && !recentWrite) {
           pullFromCloud(true);
@@ -2752,6 +2830,7 @@ function doPost(e) {
 
       if (appData.activeClassId !== 'ALL' && !appData.classes.some(c => c.id === appData.activeClassId)) appData.activeClassId = 'ALL';
       classSel.value = appData.activeClassId;
+      renderExtraBatchCheckboxes();
 
       const yearSel = document.getElementById('global-year-select');
       if (![...yearSel.options].some(o => o.value === appData.activeYear)) {
@@ -2874,7 +2953,7 @@ function doPost(e) {
       let present = 0, confirmed = 0, unpaid = 0, paidTodayCnt = 0, todayLkr = 0;
 
       list.forEach(s => {
-        const att = s.attendance && s.attendance[getActiveDayKey()];
+        const att = s.attendance && s.attendance[getAttendanceKeyForStudent(s, activeClassDay)];
         if (att === 'present' || att === 'late') present++;
         const pay = normalizePayment(s.payments && s.payments[ym]);
         const st = getPaymentState(pay);
@@ -2998,8 +3077,8 @@ function doPost(e) {
       const student = appData.students.find(s => s.id.toLowerCase() === cleanId.toLowerCase());
       if (!student) { playTone('warn'); showToast(`Unknown QR code: "${cleanId}"`, 'error'); return; }
 
-      if (document.getElementById('auto-attend-toggle').checked) {
-        markStudentAttendance(student.id, getActiveDayKey(), 'present', true);
+      if (document.getElementById('auto-attend-toggle').checked && studentInClass(student, appData.activeClassId)) {
+        markStudentAttendance(student.id, getAttendanceKeyForStudent(student, activeClassDay), 'present', true);
       }
 
       const st = getPaymentState(student.payments && student.payments[getActiveYM()]);
@@ -3130,10 +3209,17 @@ function doPost(e) {
         `;
       }
 
-      // 4 Class Days of the Month (Day 1, Day 2, Day 3, Day 4 — no hardcoded dates!)
-      const activeDayKey = getActiveDayKey();
+      // Multi-batch resolution for Gate Check-In Card
+      const studentBatchIds = getStudentClassIds(student);
+      const cardBatchId = getEffectiveBatchForStudent(student, deskBatchOverride);
+      const cardBatchObj = getClassById(cardBatchId);
+      const needsEnrollInActive = appData.activeClassId && appData.activeClassId !== 'ALL' && !studentBatchIds.includes(appData.activeClassId);
+      const activeBatchObj = needsEnrollInActive ? getClassById(appData.activeClassId) : null;
+
+      // 4 Class Days of the Month for the selected batch (Primary keeps YYYY-Mon-D1..D4; extra batch uses batchId::YYYY-Mon-D1..D4)
+      const activeDayKey = getAttendanceKeyForStudent(student, activeClassDay, cardBatchId);
       const activeDayAtt = (student.attendance && student.attendance[activeDayKey]) || '';
-      const monthDays = getMonthDayKeys();
+      const monthDays = getStudentMonthDayKeys(student, cardBatchId);
       let pCnt = 0, lCnt = 0, aCnt = 0;
       const dateChipsHtml = monthDays.map(d => {
         const st = (student.attendance && student.attendance[d.key]) || 'absent';
@@ -3193,13 +3279,32 @@ function doPost(e) {
         </div>
       ` : '';
 
+      const autoEnrollBannerHtml = needsEnrollInActive && activeBatchObj ? `
+        <div class="p-3 rounded-xl border bg-sky-500/15 border-sky-500/40 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-sky-300 flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+            <span>Not enrolled in <strong>${escapeHtml(activeBatchObj.name)}</strong> yet (Same QR card • Shared monthly fee)</span>
+          </div>
+          <button type="button" data-enroll-extra-batch="${escapeHtml(student.id)}" data-target-batch="${escapeHtml(activeBatchObj.id)}" class="min-h-[34px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shrink-0">+ Also Add to ${escapeHtml(activeBatchObj.name)}</button>
+        </div>
+      ` : '';
+
+      const batchPillsHtml = studentBatchIds.length > 1
+        ? studentBatchIds.map(bid => {
+            const bObj = getClassById(bid);
+            const isSel = bid === cardBatchId;
+            return `<button type="button" data-desk-switch-batch="${escapeHtml(bid)}" class="text-[10px] font-bold px-2 py-0.5 rounded-md border transition-all ${isSel ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}">${escapeHtml(bObj.name)}</button>`;
+          }).join('')
+        : `<span class="text-[10px] font-bold text-indigo-300 bg-indigo-950 border border-indigo-700 px-2 py-0.5 rounded-md">${escapeHtml(cls.name)}</span>`;
+
       card.innerHTML = `
+        ${autoEnrollBannerHtml}
         ${pastDueBannerHtml}
         <div class="p-3.5 sm:p-4 rounded-2xl border ${bannerCls}">
           <div class="flex flex-wrap items-start justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold text-indigo-300 bg-indigo-950 border border-indigo-700 px-2 py-0.5 rounded-md">${escapeHtml(cls.name)}</span>
+                ${batchPillsHtml}
                 <span class="text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md uppercase">${escapeHtml(student.feeTier)} CARD</span>
               </div>
               <h3 class="text-lg sm:text-xl font-black text-white mt-1.5 break-words">${escapeHtml(student.name)}</h3>
@@ -3218,13 +3323,13 @@ function doPost(e) {
 
           <div class="mt-3.5 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
-              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-status="present" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1 ${
+              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-key="${escapeHtml(activeDayKey)}" data-att-status="present" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1 ${
                 activeDayAtt === 'present' ? 'bg-sky-500 text-slate-950 border-sky-400 shadow' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800'
               }"><i data-lucide="check" class="w-3.5 h-3.5"></i>Present</button>
-              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-status="late" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
+              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-key="${escapeHtml(activeDayKey)}" data-att-status="late" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
                 activeDayAtt === 'late' ? 'bg-amber-500 text-slate-950 border-amber-400 shadow' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800'
               }">Late</button>
-              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-status="absent" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
+              <button type="button" data-att-student="${escapeHtml(student.id)}" data-att-key="${escapeHtml(activeDayKey)}" data-att-status="absent" class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-center ${
                 activeDayAtt === 'absent' ? 'bg-rose-500 text-white border-rose-400 shadow' : 'bg-slate-900/80 text-slate-300 border-slate-700 hover:bg-slate-800'
               }">Absent</button>
             </div>
@@ -3240,14 +3345,14 @@ function doPost(e) {
           </div>
         </div>
 
-        ${buildGateHomeworkStripHtml(student)}
+        ${buildGateHomeworkStripHtml(student, cardBatchId)}
 
         <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
                 <i data-lucide="calendar-days" class="w-4 h-4 text-sky-400"></i>
-                4-Day Monthly Attendance (${escapeHtml(appData.activeMonth)} ${escapeHtml(appData.activeYear)})
+                4-Day Attendance • ${escapeHtml(cardBatchObj.name)} (${escapeHtml(appData.activeMonth)} ${escapeHtml(appData.activeYear)})
               </h4>
               <p class="text-[11px] text-slate-400 mt-0.5">
                 <span class="text-emerald-400 font-bold">${pCnt} Present</span> •
@@ -3329,6 +3434,40 @@ function doPost(e) {
       showToast(`${student.name}: ${verb}`, st === 'confirmed' ? 'success' : 'warn');
       renderAll();
       cloudPost({ action: 'savePayment', studentId, ym, payment: updated, logText }, true);
+      if (st === 'confirmed' && currentRole !== 'manager') {
+        openPaymentConfirmedModal(student, ym, updated);
+      }
+    }
+
+    let confirmedModalState = { studentId: null, ym: null, phone: '' };
+
+    function openPaymentConfirmedModal(student, ym, pay) {
+      const cls = getClassById(student.classId);
+      const code = (pay && pay.receipt && pay.receipt !== 'PENDING-VERIFY')
+        ? pay.receipt
+        : generateVerifiedReceiptCode(student.id, ym);
+      const msg = fillTemplate(appData.waReceiptTemplate, {
+        id: student.id,
+        name: student.name,
+        className: cls.name,
+        month: ym,
+        amount: pay ? pay.amount : getExpectedFee(student),
+        receipt: code
+      });
+      confirmedModalState = {
+        studentId: student.id,
+        ym,
+        phone: student.parentPhone || student.phone
+      };
+      document.getElementById('confirmed-modal-student').textContent = `${student.name} (${student.id}) • ${ym}`;
+      document.getElementById('confirmed-modal-meta').textContent = `${cls.name} • Manager ✓ + Instructor ✓ • Code: ${code}`;
+      document.getElementById('confirmed-modal-msg').value = msg;
+      document.getElementById('payment-confirmed-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closePaymentConfirmedModal() {
+      document.getElementById('payment-confirmed-modal').classList.add('hidden');
     }
 
     function undoOwnRolePaymentMark(studentId, ym) {
@@ -3480,12 +3619,13 @@ function doPost(e) {
       return buildWaUrl(student.parentPhone || student.phone, msg);
     }
 
-    function buildGateHomeworkStripHtml(student) {
+    function buildGateHomeworkStripHtml(student, overrideBatchId = null) {
       if (currentRole === 'manager') return '';
-      const batchHws = getBatchHomeworks(student.classId);
-      const activeHw = getActiveHomeworkForBatch(student.classId);
+      const targetBid = getEffectiveBatchForStudent(student, overrideBatchId);
+      const batchHws = getBatchHomeworks(targetBid);
+      const activeHw = getActiveHomeworkForBatch(targetBid);
       const currStatus = (activeHw && activeHw.marks && activeHw.marks[student.id]) || '';
-      const streakDots = buildHwStreakDotsHtml(student.id, student.classId);
+      const streakDots = buildHwStreakDotsHtml(student.id, targetBid);
 
       if (!activeHw) {
         return `
@@ -3589,7 +3729,7 @@ function doPost(e) {
 
       const activeHw = getActiveHomeworkForBatch();
       const students = activeHw
-        ? appData.students.filter(s => s.classId === activeHw.classId)
+        ? appData.students.filter(s => studentInClass(s, activeHw.classId))
         : getFilteredStudents();
 
       let gCnt = 0, bCnt = 0, rCnt = 0, pCnt = 0;
@@ -3690,7 +3830,7 @@ function doPost(e) {
         }
       }
 
-      const scopeStudents = activeHw ? appData.students.filter(s => s.classId === activeHw.classId) : getFilteredStudents();
+      const scopeStudents = activeHw ? appData.students.filter(s => studentInClass(s, activeHw.classId)) : getFilteredStudents();
       const scopeHws = activeHw ? getBatchHomeworks(activeHw.classId) : hws;
       const redWatch = [];
       const allGreen = [];
@@ -3841,7 +3981,7 @@ function doPost(e) {
 
       let present = 0, late = 0, absent = 0;
       list.forEach(s => {
-        const st = s.attendance && s.attendance[targetKey];
+        const st = s.attendance && s.attendance[getAttendanceKeyForStudent(s, activeClassDay)];
         if (st === 'present') present++; else if (st === 'late') late++; else absent++;
       });
       document.getElementById('att-summary-present').textContent = present;
@@ -3861,9 +4001,10 @@ function doPost(e) {
             <span><strong class="text-white">${escapeHtml(appData.activeMonth)} ${escapeHtml(appData.activeYear)} — 4 Class Days</strong> • Tap any pill to cycle <span class="text-emerald-400 font-bold">P</span> → <span class="text-amber-400 font-bold">L</span> → <span class="text-rose-400 font-bold">A</span></span>
           </div>
           ${list.map(s => {
-            const cls = getClassById(s.classId);
+            const cls = getClassById(getEffectiveBatchForStudent(s));
             const b = badgeForPaymentState(getPaymentState(s.payments && s.payments[ym]));
-            const dayPills = monthDays.map(d => {
+            const sDays = getStudentMonthDayKeys(s);
+            const dayPills = sDays.map(d => {
               const st = (s.attendance && s.attendance[d.key]) || 'absent';
               const nextSt = st === 'present' ? 'late' : st === 'late' ? 'absent' : 'present';
               const pillCls = st === 'present' ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-300' : st === 'late' ? 'bg-amber-500/20 border-amber-500/60 text-amber-300' : 'bg-rose-500/15 border-rose-500/40 text-rose-300';
@@ -3890,8 +4031,9 @@ function doPost(e) {
       week4El.classList.add('hidden'); dailyEl.classList.remove('hidden');
       if (list.length === 0) { dailyEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No students in this batch.</p>'; return; }
       dailyEl.innerHTML = list.map(s => {
-        const cls = getClassById(s.classId);
-        const st = (s.attendance && s.attendance[targetKey]) || '';
+        const cls = getClassById(getEffectiveBatchForStudent(s));
+        const sDayKey = getAttendanceKeyForStudent(s, activeClassDay);
+        const st = (s.attendance && s.attendance[sDayKey]) || '';
         const b = badgeForPaymentState(getPaymentState(s.payments && s.payments[ym]));
         const ms = computeMonthAttendanceStats(s);
         return `
@@ -4196,7 +4338,7 @@ function doPost(e) {
               <div class="min-w-0">
                 <div class="font-bold text-sm text-white truncate">${escapeHtml(s.name)}</div>
                 <div class="text-[11px] text-slate-400">${escapeHtml(s.id)} • ${escapeHtml(s.phone)}</div>
-                <div class="text-[11px] text-indigo-300 font-semibold mt-0.5">${escapeHtml(cls.name)} (${escapeHtml(s.feeTier)})</div>
+                <div class="text-[11px] text-indigo-300 font-semibold mt-0.5">${escapeHtml(getStudentBatchNames(s).join(' + '))} (${escapeHtml(s.feeTier)})</div>
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border ${b.cls}">${b.text}</span>
             </div>
@@ -4221,7 +4363,7 @@ function doPost(e) {
         return `
           <tr class="hover:bg-slate-800/40">
             <td class="p-2.5"><div class="font-bold text-white">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400">${escapeHtml(s.id)} • ${escapeHtml(s.phone)}</div></td>
-            <td class="p-2.5"><div class="text-indigo-300 font-semibold">${escapeHtml(cls.name)}</div><div class="text-[10px] text-slate-400 uppercase">${escapeHtml(s.feeTier)} card</div></td>
+            <td class="p-2.5"><div class="text-indigo-300 font-semibold">${escapeHtml(getStudentBatchNames(s).join(' + '))}</div><div class="text-[10px] text-slate-400 uppercase">${escapeHtml(s.feeTier)} card</div></td>
             <td class="p-2.5"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${b.cls}">${b.text}</span></td>
             <td class="p-2.5 text-[11px] font-semibold">${ms.total > 0 ? `<span class="text-emerald-400">${ms.present}P</span> / <span class="text-rose-400">${ms.absent}A</span> <span class="text-slate-400">(${ms.pct}%)</span>` : '<span class="text-slate-500">—</span>'}</td>
             <td class="p-2.5 text-right whitespace-nowrap space-x-1">
@@ -4235,16 +4377,42 @@ function doPost(e) {
       }).join('');
     }
 
+    function renderExtraBatchCheckboxes(selectedExtraIds = []) {
+      const box = document.getElementById('student-extra-batches-list');
+      const primarySel = document.getElementById('student-class-input');
+      if (!box || !primarySel) return;
+      const primaryId = primarySel.value;
+      const others = appData.classes.filter(c => c.id !== primaryId);
+      if (others.length === 0) {
+        box.innerHTML = '<span class="text-[11px] text-slate-500">Add another batch in Settings to enable multi-batch enrollment.</span>';
+        return;
+      }
+      box.innerHTML = others.map(c => `
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer select-none">
+          <input type="checkbox" class="student-extra-batch-cb accent-indigo-500 rounded w-3.5 h-3.5" value="${escapeHtml(c.id)}" ${selectedExtraIds.includes(c.id) ? 'checked' : ''} />
+          <span>${escapeHtml(c.name)}</span>
+        </label>
+      `).join('');
+    }
+
+    function getSelectedExtraBatchIds() {
+      return [...document.querySelectorAll('.student-extra-batch-cb:checked')].map(cb => cb.value);
+    }
+
     function startEditStudent(studentId) {
       const s = appData.students.find(x => x.id === studentId);
       if (!s) return;
+      const allIds = getStudentClassIds(s);
+      const primaryId = allIds[0] || '';
+      const extraIds = allIds.slice(1);
       document.getElementById('edit-student-id').value = s.id;
       const idInp = document.getElementById('student-id-input');
       idInp.value = s.id; idInp.readOnly = true; idInp.classList.add('opacity-60');
       document.getElementById('student-name-input').value = s.name;
       document.getElementById('student-phone-input').value = s.phone;
       document.getElementById('student-parent-input').value = s.parentPhone || '';
-      document.getElementById('student-class-input').value = s.classId;
+      document.getElementById('student-class-input').value = primaryId;
+      renderExtraBatchCheckboxes(extraIds);
       document.getElementById('student-feetier-input').value = s.feeTier || 'full';
       document.getElementById('student-form-title').innerHTML = '<i data-lucide="user-cog" class="w-4 h-4 text-amber-400"></i> Edit Student';
       document.getElementById('btn-submit-student').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Student';
@@ -4253,11 +4421,15 @@ function doPost(e) {
       document.getElementById('student-name-input').focus();
     }
 
+    let studentIdManuallyEdited = false;
+
     function resetStudentForm() {
+      studentIdManuallyEdited = false;
       document.getElementById('student-form').reset();
       document.getElementById('edit-student-id').value = '';
       const idInp = document.getElementById('student-id-input');
       idInp.readOnly = false; idInp.classList.remove('opacity-60');
+      renderExtraBatchCheckboxes([]);
       suggestIndexIntoInput();
       document.getElementById('student-form-title').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4 text-indigo-400"></i> Enroll New Student';
       document.getElementById('btn-submit-student').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i> Register &amp; Generate Pass';
@@ -4781,7 +4953,7 @@ function doPost(e) {
       const grid = document.getElementById('class-folders-grid');
       if (appData.classes.length === 0) { grid.innerHTML = '<p class="text-xs text-slate-500">No class batches yet.</p>'; return; }
       grid.innerHTML = appData.classes.map(c => {
-        const cnt = appData.students.filter(s => s.classId === c.id).length;
+        const cnt = appData.students.filter(s => studentInClass(s, c.id)).length;
         const feeText = currentRole === 'teacher' ? `LKR ${Number(c.fee).toLocaleString()} / mo • ` : '';
         return `
           <div class="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-2">
@@ -4919,19 +5091,6 @@ function doPost(e) {
         }
       });
 
-      // Offline role preview buttons
-      document.querySelectorAll('[data-offline-role]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentRole = btn.dataset.offlineRole;
-          cloudConfig.role = currentRole;
-          hidePinLockScreen();
-          applyRoleUI();
-          populateGlobalControls();
-          renderAll();
-          showToast(`Offline preview: ${roleLabel()} Workspace`, 'info');
-        });
-      });
-
       document.getElementById('cloud-config-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         cloudConfig.url = document.getElementById('cloud-url-input').value.trim();
@@ -4997,8 +5156,41 @@ function doPost(e) {
       });
 
       document.getElementById('checkin-student-card').addEventListener('click', (e) => {
+        const enrollExtraBtn = e.target.closest('[data-enroll-extra-batch]');
+        if (enrollExtraBtn) {
+          const sid = enrollExtraBtn.dataset.enrollExtraBatch;
+          const targetBid = enrollExtraBtn.dataset.targetBatch;
+          const stu = appData.students.find(x => x.id === sid);
+          if (stu && targetBid) {
+            const ids = getStudentClassIds(stu);
+            if (!ids.includes(targetBid)) {
+              ids.push(targetBid);
+              stu.classId = ids.join(',');
+              const bName = getClassById(targetBid).name;
+              const logText = `[${roleLabel()}] added ${stu.name} (${stu.id}) to ${bName}`;
+              addLog('attendance', logText);
+              if (document.getElementById('auto-attend-toggle').checked) {
+                const k = getAttendanceKeyForStudent(stu, activeClassDay, targetBid);
+                if (!stu.attendance) stu.attendance = {};
+                stu.attendance[k] = 'present';
+                cloudPost({ action: 'markAttendance', studentId: stu.id, date: k, status: 'present', logText: `[${roleLabel()}] ${stu.name} marked PRESENT (${k})` }, true);
+              }
+              saveData();
+              showToast(`Added ${stu.name} to ${bName}!`, 'success');
+              renderAll();
+              cloudPost({ action: 'upsertStudent', student: stu, logText }, true);
+            }
+          }
+          return;
+        }
+        const switchBatchBtn = e.target.closest('[data-desk-switch-batch]');
+        if (switchBatchBtn) {
+          deskBatchOverride = switchBatchBtn.dataset.deskSwitchBatch;
+          renderAll();
+          return;
+        }
         const attBtn = e.target.closest('[data-att-student]');
-        if (attBtn) { markStudentAttendance(attBtn.dataset.attStudent, getActiveDayKey(), attBtn.dataset.attStatus); return; }
+        if (attBtn) { markStudentAttendance(attBtn.dataset.attStudent, attBtn.dataset.attKey || getActiveDayKey(), attBtn.dataset.attStatus); return; }
         const cycleBtn = e.target.closest('[data-cycle-att-student]');
         if (cycleBtn) { markStudentAttendance(cycleBtn.dataset.cycleAttStudent, cycleBtn.dataset.cycleAttDate, cycleBtn.dataset.cycleAttNext); return; }
 
@@ -5080,7 +5272,7 @@ function doPost(e) {
         if (currentRole === 'manager') return;
         const hw = getActiveHomeworkForBatch();
         if (!hw) { showToast('Create or select a homework first.', 'warn'); return; }
-        const unchecked = appData.students.filter(s => s.classId === hw.classId && !(hw.marks && hw.marks[s.id]));
+        const unchecked = appData.students.filter(s => studentInClass(s, hw.classId) && !(hw.marks && hw.marks[s.id]));
         if (unchecked.length === 0) { showToast('Every student is already marked!', 'info'); return; }
         askConfirm('Mark Unchecked as Red?', `Mark ${unchecked.length} unchecked student(s) as RED (Not Done) for "${hw.title}"?`, () => {
           if (!hw.marks) hw.marks = {};
@@ -5148,6 +5340,21 @@ function doPost(e) {
         e.target.value = '';
       });
 
+      // Payment Confirmed Message Modal
+      document.getElementById('btn-close-confirmed-modal').addEventListener('click', closePaymentConfirmedModal);
+      document.getElementById('btn-confirmed-done').addEventListener('click', closePaymentConfirmedModal);
+      document.getElementById('btn-confirmed-send-wa').addEventListener('click', () => {
+        if (!confirmedModalState.phone) return;
+        const msg = document.getElementById('confirmed-modal-msg').value.trim();
+        window.open(buildWaUrl(confirmedModalState.phone, msg), '_blank', 'noopener,noreferrer');
+        closePaymentConfirmedModal();
+      });
+      document.getElementById('btn-confirmed-open-png').addEventListener('click', () => {
+        const { studentId, ym } = confirmedModalState;
+        closePaymentConfirmedModal();
+        if (studentId && ym) openReceiptCardModal(studentId, ym);
+      });
+
       // Official Verified Receipt Card Modal
       document.getElementById('btn-close-receipt-modal').addEventListener('click', closeReceiptCardModal);
       document.getElementById('btn-receipt-save-png').addEventListener('click', handleSaveReceiptPng);
@@ -5198,7 +5405,10 @@ function doPost(e) {
         const deskBtn = e.target.closest('[data-open-student-desk]');
         if (deskBtn) { selectedStudentId = deskBtn.dataset.openStudentDesk; switchTab('tab-checkin'); return; }
         const btn = e.target.closest('[data-sheet-att]');
-        if (btn) markStudentAttendance(btn.dataset.sheetAtt, getActiveDayKey(), btn.dataset.sheetStatus);
+        if (btn) {
+          const stObj = appData.students.find(x => x.id === btn.dataset.sheetAtt);
+          markStudentAttendance(btn.dataset.sheetAtt, stObj ? getAttendanceKeyForStudent(stObj, activeClassDay) : getActiveDayKey(), btn.dataset.sheetStatus);
+        }
       });
       document.getElementById('btn-jump-current-month').addEventListener('click', () => {
         const curr = getCurrentCalendarYM();
@@ -5211,22 +5421,33 @@ function doPost(e) {
       });
 
       document.getElementById('btn-mark-all-present').addEventListener('click', () => {
-        const d = getActiveDayKey();
         const list = getFilteredStudents();
-        list.forEach(s => { if (!s.attendance) s.attendance = {}; s.attendance[d] = 'present'; });
-        const logText = `[${roleLabel()}] marked all ${list.length} students Present (${d})`;
+        const byKey = {};
+        list.forEach(s => {
+          const k = getAttendanceKeyForStudent(s, activeClassDay);
+          if (!s.attendance) s.attendance = {};
+          s.attendance[k] = 'present';
+          if (!byKey[k]) byKey[k] = [];
+          byKey[k].push(s.id);
+        });
+        const logText = `[${roleLabel()}] marked all ${list.length} students Present (Day ${activeClassDay} ${appData.activeMonth})`;
         addLog('attendance', logText); saveData(); showToast(`Marked ${list.length} Present for Day ${activeClassDay} (${appData.activeMonth})`, 'success'); renderAll();
-        cloudPost({ action: 'markBatchAttendance', date: d, status: 'present', studentIds: list.map(s => s.id), logText }, true);
+        Object.keys(byKey).forEach(k => cloudPost({ action: 'markBatchAttendance', date: k, status: 'present', studentIds: byKey[k], logText }, true));
       });
 
       document.getElementById('btn-reset-day-attendance').addEventListener('click', () => {
-        const d = getActiveDayKey();
         const list = getFilteredStudents();
         askConfirm('Reset Day Attendance?', `Clear all attendance marks for Day ${activeClassDay} (${appData.activeMonth} ${appData.activeYear}) across ${list.length} student(s)?`, () => {
-          list.forEach(s => { if (s.attendance && s.attendance[d]) delete s.attendance[d]; });
-          const logText = `[${roleLabel()}] reset attendance for Day ${activeClassDay} (${d})`;
+          const byKey = {};
+          list.forEach(s => {
+            const k = getAttendanceKeyForStudent(s, activeClassDay);
+            if (s.attendance && s.attendance[k]) delete s.attendance[k];
+            if (!byKey[k]) byKey[k] = [];
+            byKey[k].push(s.id);
+          });
+          const logText = `[${roleLabel()}] reset attendance for Day ${activeClassDay} (${appData.activeMonth})`;
           addLog('attendance', logText); saveData(); showToast(`Reset Day ${activeClassDay} attendance`, 'warn'); renderAll();
-          cloudPost({ action: 'clearBatchAttendance', date: d, studentIds: list.map(s => s.id), logText }, true);
+          Object.keys(byKey).forEach(k => cloudPost({ action: 'clearBatchAttendance', date: k, studentIds: byKey[k], logText }, true));
         });
       });
       document.getElementById('btn-export-attendance-csv').addEventListener('click', exportAttendanceCSV);
@@ -5246,9 +5467,11 @@ function doPost(e) {
         const name = document.getElementById('student-name-input').value.trim();
         const phone = document.getElementById('student-phone-input').value.trim();
         const parentPhone = document.getElementById('student-parent-input').value.trim() || phone;
-        const classId = document.getElementById('student-class-input').value;
+        const primaryClassId = document.getElementById('student-class-input').value;
+        const extraBatchIds = getSelectedExtraBatchIds().filter(id => id !== primaryClassId);
+        const classId = [primaryClassId, ...extraBatchIds].filter(Boolean).join(',');
         const feeTier = document.getElementById('student-feetier-input').value;
-        if (!name || !phone || !classId) return;
+        if (!name || !phone || !primaryClassId) return;
 
         if (editId) {
           const s = appData.students.find(x => x.id === editId);
@@ -5273,11 +5496,22 @@ function doPost(e) {
         }
       });
       document.getElementById('btn-cancel-edit-student').addEventListener('click', resetStudentForm);
+      document.getElementById('student-id-input').addEventListener('input', () => {
+        studentIdManuallyEdited = true;
+      });
       document.getElementById('index-prefix-chips').addEventListener('click', (e) => {
         const chip = e.target.closest('[data-index-prefix]');
-        if (chip) { suggestIndexIntoInput(chip.dataset.indexPrefix); document.getElementById('student-id-input').focus(); }
+        if (chip) {
+          studentIdManuallyEdited = false;
+          suggestIndexIntoInput(chip.dataset.indexPrefix);
+          document.getElementById('student-id-input').focus();
+        }
       });
-      document.getElementById('student-class-input').addEventListener('change', () => suggestIndexIntoInput());
+      document.getElementById('student-class-input').addEventListener('change', () => {
+        const prevExtras = getSelectedExtraBatchIds();
+        renderExtraBatchCheckboxes(prevExtras);
+        if (!studentIdManuallyEdited) suggestIndexIntoInput();
+      });
       document.getElementById('directory-search-input').addEventListener('input', renderStudentDirectory);
 
       const handleRosterClick = (e) => {
