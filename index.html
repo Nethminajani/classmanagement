@@ -2017,10 +2017,18 @@ function normPhone9_(p) {
   return d.length >= 9 ? d.slice(-9) : d;
 }
 
-function buildStudentChemPulsePayload_(ss, studentRow) {
-  const sid = String(studentRow[0]).trim();
-  const sName = String(studentRow[1] || '').trim();
-  const sClassIds = String(studentRow[4] || '').split(',').map(x => x.trim()).filter(Boolean);
+const CP_CACHE_KEY = 'chempulse_read_snapshot_v1';
+
+function clearChemPulseCache_() {
+  try { CacheService.getScriptCache().remove(CP_CACHE_KEY); } catch (e) {}
+}
+
+function getChemPulseReadSnapshot_(ss) {
+  const cache = CacheService.getScriptCache();
+  try {
+    const cached = cache.get(CP_CACHE_KEY);
+    if (cached) return JSON.parse(cached);
+  } catch (e) {}
 
   const settingsSh = getOrCreateSheet(ss, 'Settings', ['Key', 'Value']);
   const settings = {};
@@ -2029,7 +2037,43 @@ function buildStudentChemPulsePayload_(ss, studentRow) {
   const clsSh = getOrCreateSheet(ss, 'Classes', ['ClassID', 'Name', 'MonthlyFee_LKR']);
   const clsMap = {};
   clsSh.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) clsMap[r[0]] = r[1] || r[0]; });
-  const batchNames = sClassIds.map(c => clsMap[c] || c);
+
+  const stuSh = getOrCreateSheet(ss, 'Students', ['StudentID', 'Name', 'Phone', 'ParentPhone', 'ClassID', 'FeeTier']);
+  const students = {};
+  stuSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const id = String(r[0] || '').trim();
+    if (!id) return;
+    students[id.toUpperCase()] = {
+      id: id,
+      name: String(r[1] || '').trim(),
+      phone: String(r[2] || '').trim(),
+      feeTier: String(r[5] || 'full').trim(),
+      p1: normPhone9_(r[2]),
+      p2: normPhone9_(r[3]),
+      classIds: String(r[4] || '').split(',').map(x => x.trim()).filter(Boolean)
+    };
+  });
+
+  // Track confirmed 2026-Dec payments (ManagerPaid + InstructorPaid) to unlock QR Pass download
+  const paySh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
+  const dec2026Paid = {};
+  paySh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const key = String(r[0] || '').trim();
+    const sid = String(r[1] || '').trim().toUpperCase();
+    const ym = key.indexOf('|') !== -1 ? key.split('|')[1].trim() : String(r[2] || '').trim();
+    if (sid && ym === '2026-Dec') {
+      const mPaid = String(r[8] || '').toUpperCase() === 'TRUE';
+      const iPaid = String(r[10] || '').toUpperCase() === 'TRUE';
+      if (mPaid && iPaid) dec2026Paid[sid] = true;
+    }
+  });
+
+  const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
+  const auth = {};
+  authSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const id = String(r[0] || '').trim().toUpperCase();
+    if (id && r[1]) auth[id] = String(r[1]);
+  });
 
   const cpSh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
   const cpMap = {};
@@ -2045,12 +2089,33 @@ function buildStudentChemPulsePayload_(ss, studentRow) {
     }
   });
 
-  // Only include papers belonging to this student's enrolled batch(es) or where they have a mark
-  const papers = Object.keys(cpMap).map(k => cpMap[k]).filter(p => {
+  const snap = {
+    brandName: settings.brandName || 'Chemistry Online Guru',
+    brandLogo: settings.brandLogo || '',
+    clsMap: clsMap,
+    students: students,
+    dec2026Paid: dec2026Paid,
+    auth: auth,
+    papers: Object.keys(cpMap).map(k => cpMap[k]).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+  };
+  try {
+    const json = JSON.stringify(snap);
+    if (json.length < 95000) cache.put(CP_CACHE_KEY, json, 60);
+  } catch (e) {}
+  return snap;
+}
+
+function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
+  const sid = stu.id;
+  const sClassIds = stu.classIds || [];
+  const batchNames = sClassIds.map(c => snap.clsMap[c] || c);
+
+  const papers = (snap.papers || []).filter(p => {
     return (p.marks && p.marks[sid] != null) || (sClassIds.indexOf(p.classId) !== -1);
-  }).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  });
 
   const studentPapers = [];
+  const examLeaderboards = [];
   const seriesBuckets = {};
 
   papers.forEach(p => {
@@ -2066,6 +2131,39 @@ function buildStudentChemPulsePayload_(ss, studentRow) {
       seriesBuckets[p.series].totals[id] = (seriesBuckets[p.series].totals[id] || 0) + sc;
       seriesBuckets[p.series].maxTotal[id] = (seriesBuckets[p.series].maxTotal[id] || 0) + p.maxMarks;
       seriesBuckets[p.series].counts[id] = (seriesBuckets[p.series].counts[id] || 0) + 1;
+    });
+
+    // Build Top 20 leaderboard for this exam (safe public fields only: rank, index, name, marks, pct, grade)
+    const rankedAll = allIds
+      .map(id => {
+        const sc = Number(p.marks[id]);
+        if (isNaN(sc)) return null;
+        const pct = p.maxMarks > 0 ? Math.round((sc / p.maxMarks) * 1000) / 10 : 0;
+        const grade = pct >= 75 ? 'A' : pct >= 65 ? 'B' : pct >= 55 ? 'C' : pct >= 35 ? 'S' : 'W';
+        const sObj = snap.students[String(id).toUpperCase()];
+        return {
+          id: id,
+          name: sObj ? sObj.name : id,
+          marks: sc,
+          maxMarks: p.maxMarks,
+          pct: pct,
+          grade: grade,
+          isMe: String(id).toUpperCase() === sid.toUpperCase()
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (b.marks - a.marks) || a.id.localeCompare(b.id));
+
+    const top20 = [];
+    for (let i = 0; i < rankedAll.length && i < 20; i++) {
+      const item = rankedAll[i];
+      const rnk = (i > 0 && rankedAll[i - 1].marks === item.marks) ? top20[i - 1].rank : (i + 1);
+      top20.push(Object.assign({ rank: rnk }, item));
+    }
+    examLeaderboards.push({
+      id: p.id, series: p.series, title: p.title, date: p.date,
+      maxMarks: p.maxMarks, totalSat: rankedAll.length,
+      classAvgPct: avgPct, top20: top20
     });
 
     if (p.marks && p.marks[sid] != null) {
@@ -2103,23 +2201,63 @@ function buildStudentChemPulsePayload_(ss, studentRow) {
   });
 
   return {
-    brandName: settings.brandName || 'Chemistry Online Guru',
-    student: { id: sid, name: sName, batches: batchNames },
+    brandName: snap.brandName || 'Chemistry Online Guru',
+    brandLogo: snap.brandLogo || '',
+    student: {
+      id: sid,
+      name: stu.name,
+      phone: stu.phone || '',
+      feeTier: stu.feeTier || 'full',
+      batches: batchNames,
+      dec2026Paid: Boolean(snap.dec2026Paid && snap.dec2026Paid[sid.toUpperCase()])
+    },
     papers: studentPapers,
+    examLeaderboards: examLeaderboards,
     seriesStats: seriesStats
   };
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  if (!lock.tryLock(10000)) return jsonOut({ ok: false, error: 'Server busy, retry' });
-  try {
-    const body = JSON.parse(e.postData.contents || '{}');
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const action = body.action;
+  let body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return jsonOut({ ok: false, error: 'Invalid request' }); }
+  const action = body.action;
 
-    // Public Student ChemPulse Portal Actions (Index + Phone on 1st login -> Forced Secret PIN)
-    if (action === 'studentLogin' || action === 'studentSetPin') {
+  // LOCK-FREE, CACHED READ PATH: 100+ students can log in & check marks at the exact same second!
+  if (action === 'studentLogin') {
+    try {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const snap = getChemPulseReadSnapshot_(ss);
+      const reqId = String(body.studentId || '').trim().toUpperCase();
+      const stu = snap.students[reqId];
+      if (!stu) return jsonOut({ ok: false, error: 'Student Index not found.' });
+
+      const storedHash = snap.auth[reqId] || '';
+      if (!storedHash) {
+        const inP = normPhone9_(body.phone);
+        if (!inP || (inP !== stu.p1 && inP !== stu.p2)) {
+          return jsonOut({ ok: false, error: 'Phone number does not match this Index.' });
+        }
+        return jsonOut({ ok: true, requiresPinSetup: true, student: { id: stu.id, name: stu.name } });
+      }
+      if (!body.pin) {
+        return jsonOut({ ok: false, pinAlreadySet: true, error: 'Secret PIN is already set. Please sign in with your PIN.' });
+      }
+      if (hashStudentPin_(stu.id, body.pin) !== storedHash) {
+        return jsonOut({ ok: false, pinAlreadySet: true, error: 'Incorrect Secret PIN.' });
+      }
+      return jsonOut({ ok: true, data: buildStudentChemPulsePayloadFromSnap_(snap, stu) });
+    } catch (err) {
+      return jsonOut({ ok: false, error: String(err) });
+    }
+  }
+
+  // WRITE PATHS ONLY: acquire lock so concurrent writes stay safe
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return jsonOut({ ok: false, error: 'Server busy, retry' });
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'studentSetPin') {
       const stuSh = getOrCreateSheet(ss, 'Students', ['StudentID', 'Name', 'Phone', 'ParentPhone', 'ClassID', 'FeeTier']);
       const stuRows = stuSh.getDataRange().getDisplayValues().slice(1);
       const reqId = String(body.studentId || '').trim().toUpperCase();
@@ -2132,45 +2270,22 @@ function doPost(e) {
       const authRow = authRows.find(r => String(r[0] || '').trim().toUpperCase() === sid.toUpperCase());
       const hasPin = Boolean(authRow && authRow[1]);
 
-      if (action === 'studentLogin') {
-        if (!hasPin) {
-          const inP = normPhone9_(body.phone);
-          const dbP1 = normPhone9_(sRow[2]);
-          const dbP2 = normPhone9_(sRow[3]);
-          if (!inP || (inP !== dbP1 && inP !== dbP2)) {
-            return jsonOut({ ok: false, error: 'Phone number does not match this Index.' });
-          }
-          return jsonOut({ ok: true, requiresPinSetup: true, student: { id: sid, name: sRow[1] } });
-        } else {
-          if (!body.pin) {
-            return jsonOut({ ok: false, pinAlreadySet: true, error: 'Secret PIN is already set. Please sign in with your PIN.' });
-          }
-          if (hashStudentPin_(sid, body.pin) !== String(authRow[1])) {
-            return jsonOut({ ok: false, pinAlreadySet: true, error: 'Incorrect Secret PIN.' });
-          }
-          return jsonOut({ ok: true, data: buildStudentChemPulsePayload_(ss, sRow) });
+      const newPin = String(body.newPin || '').trim();
+      if (!/^[0-9]{4,6}$/.test(newPin)) return jsonOut({ ok: false, error: 'PIN must be 4 to 6 digits.' });
+      if (!hasPin) {
+        const inP = normPhone9_(body.phone);
+        if (!inP || (inP !== normPhone9_(sRow[2]) && inP !== normPhone9_(sRow[3]))) {
+          return jsonOut({ ok: false, error: 'Phone verification failed.' });
+        }
+      } else {
+        if (hashStudentPin_(sid, body.oldPin) !== String(authRow[1])) {
+          return jsonOut({ ok: false, error: 'Current PIN is incorrect.' });
         }
       }
-
-      if (action === 'studentSetPin') {
-        const newPin = String(body.newPin || '').trim();
-        if (!/^[0-9]{4,6}$/.test(newPin)) return jsonOut({ ok: false, error: 'PIN must be 4 to 6 digits.' });
-        if (!hasPin) {
-          const inP = normPhone9_(body.phone);
-          const dbP1 = normPhone9_(sRow[2]);
-          const dbP2 = normPhone9_(sRow[3]);
-          if (!inP || (inP !== dbP1 && inP !== dbP2)) {
-            return jsonOut({ ok: false, error: 'Phone verification failed.' });
-          }
-        } else {
-          if (hashStudentPin_(sid, body.oldPin) !== String(authRow[1])) {
-            return jsonOut({ ok: false, error: 'Current PIN is incorrect.' });
-          }
-        }
-        const nowIso = new Date().toISOString();
-        upsertByKey(authSh, sid, [sid, hashStudentPin_(sid, newPin), "'" + nowIso]);
-        return jsonOut({ ok: true, pinSaved: true, data: buildStudentChemPulsePayload_(ss, sRow) });
-      }
+      upsertByKey(authSh, sid, [sid, hashStudentPin_(sid, newPin), "'" + new Date().toISOString()]);
+      clearChemPulseCache_();
+      const freshSnap = getChemPulseReadSnapshot_(ss);
+      return jsonOut({ ok: true, pinSaved: true, data: buildStudentChemPulsePayloadFromSnap_(freshSnap, freshSnap.students[reqId]) });
     }
 
     const role = resolveRole(body.pin);
@@ -2201,6 +2316,7 @@ function doPost(e) {
       });
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'savePayment') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
       const p = body.payment || {};
       const key = body.studentId + '|' + body.ym;
@@ -2228,6 +2344,7 @@ function doPost(e) {
       }
       appendLog(ss, 'payment', body.logText);
     } else if (action === 'deletePayment') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
       const key = body.studentId + '|' + body.ym;
       if (role === 'manager') {
@@ -2241,6 +2358,7 @@ function doPost(e) {
       deleteByKey(sh, key, 0);
       appendLog(ss, 'payment', body.logText);
     } else if (action === 'upsertStudent') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'Students', ['StudentID', 'Name', 'Phone', 'ParentPhone', 'ClassID', 'FeeTier']);
       const s = body.student;
       upsertByKey(sh, s.id, [s.id, s.name, "'" + s.phone, "'" + (s.parentPhone || s.phone), s.classId, s.feeTier || 'full']);
@@ -2286,15 +2404,18 @@ function doPost(e) {
       });
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'upsertChemPulsePaper') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
       const cp = body.paper || {};
       upsertByKey(sh, cp.id + '|__META__', [cp.id + '|__META__', cp.id, cp.series || 'ChemPulse Series 01', cp.title || 'Paper', cp.classId || '', "'" + (cp.date || ''), Number(cp.maxMarks || 50), '__META__', '']);
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'deleteChemPulsePaper') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
       deleteByKey(sh, body.paperId, 1);
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'saveChemPulseMark') {
+      clearChemPulseCache_();
       const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
       const key = body.paperId + '|' + body.studentId;
       if (body.marks === '' || body.marks === null || typeof body.marks === 'undefined') {
@@ -2304,6 +2425,7 @@ function doPost(e) {
       }
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'resetStudentPin') {
+      clearChemPulseCache_();
       const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
       deleteByKey(authSh, body.studentId, 0);
       appendLog(ss, 'attendance', body.logText);
