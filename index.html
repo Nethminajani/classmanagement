@@ -2054,17 +2054,26 @@ function getChemPulseReadSnapshot_(ss) {
     };
   });
 
-  // Track confirmed 2026-Dec payments (ManagerPaid + InstructorPaid) to unlock QR Pass download
+  // Track confirmed monthly payments (ManagerPaid + InstructorPaid) for student Receipts & 2026-Dec QR Pass unlock
   const paySh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
   const dec2026Paid = {};
+  const confirmedPayments = {};
   paySh.getDataRange().getDisplayValues().slice(1).forEach(r => {
     const key = String(r[0] || '').trim();
     const sid = String(r[1] || '').trim().toUpperCase();
     const ym = key.indexOf('|') !== -1 ? key.split('|')[1].trim() : String(r[2] || '').trim();
-    if (sid && ym === '2026-Dec') {
-      const mPaid = String(r[8] || '').toUpperCase() === 'TRUE';
-      const iPaid = String(r[10] || '').toUpperCase() === 'TRUE';
-      if (mPaid && iPaid) dec2026Paid[sid] = true;
+    if (!sid || !ym) return;
+    const mPaid = String(r[8] || '').toUpperCase() === 'TRUE';
+    const iPaid = String(r[10] || '').toUpperCase() === 'TRUE';
+    if (mPaid && iPaid) {
+      if (ym === '2026-Dec') dec2026Paid[sid] = true;
+      if (!confirmedPayments[sid]) confirmedPayments[sid] = [];
+      confirmedPayments[sid].push({
+        ym: ym,
+        date: String(r[11] || r[5] || '').trim(),
+        method: String(r[4] || 'Cash').trim(),
+        receipt: String(r[6] || '').trim()
+      });
     }
   });
 
@@ -2095,6 +2104,7 @@ function getChemPulseReadSnapshot_(ss) {
     clsMap: clsMap,
     students: students,
     dec2026Paid: dec2026Paid,
+    confirmedPayments: confirmedPayments,
     auth: auth,
     papers: Object.keys(cpMap).map(k => cpMap[k]).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
   };
@@ -2213,7 +2223,8 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
     },
     papers: studentPapers,
     examLeaderboards: examLeaderboards,
-    seriesStats: seriesStats
+    seriesStats: seriesStats,
+    confirmedPayments: (snap.confirmedPayments && snap.confirmedPayments[sid.toUpperCase()]) ? snap.confirmedPayments[sid.toUpperCase()].slice().reverse() : []
   };
 }
 
