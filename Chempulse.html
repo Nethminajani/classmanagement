@@ -153,13 +153,16 @@
     </header>
 
     <main class="max-w-5xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
-      <!-- 3-Tab Student Navigation -->
-      <nav class="grid grid-cols-3 gap-1.5 bg-white border border-zinc-200 p-1.5 rounded-2xl shadow-sm">
+      <!-- 4-Tab Student Navigation -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white border border-zinc-200 p-1.5 rounded-2xl shadow-sm">
         <button type="button" data-stu-tab="stu-tab-marks" class="stu-tab-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white flex items-center justify-center gap-1.5 transition-all">
           <i data-lucide="trending-up" class="w-4 h-4"></i> <span>My Marks</span>
         </button>
         <button type="button" data-stu-tab="stu-tab-top20" class="stu-tab-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-all">
           <i data-lucide="trophy" class="w-4 h-4"></i> <span>Top 20</span>
+        </button>
+        <button type="button" data-stu-tab="stu-tab-receipts" class="stu-tab-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-all">
+          <i data-lucide="file-badge-2" class="w-4 h-4"></i> <span>Receipts</span>
         </button>
         <button type="button" data-stu-tab="stu-tab-qr" class="stu-tab-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-all">
           <i data-lucide="qr-code" class="w-4 h-4"></i> <span>My QR Pass</span>
@@ -256,7 +259,24 @@
         </div>
       </section>
 
-      <!-- TAB 3: MY QR PASS (UNLOCKED FOR 2026-DEC PAID STUDENTS) -->
+      <!-- TAB 3: MONTHLY VERIFIED PAYMENT RECEIPTS -->
+      <section id="stu-tab-receipts" class="stu-tab-panel hidden space-y-4">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-zinc-900 flex items-center gap-2">
+                <i data-lucide="file-badge-2" class="w-5 h-5 text-emerald-700"></i> Official Monthly Receipts
+              </h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Download your watermarked Verified Receipt Card (PNG with QR code) for each confirmed paid month to unlock class videos.</p>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full" id="receipts-count-pill">0 verified</span>
+          </div>
+          <div id="student-receipts-list" class="space-y-2.5"></div>
+          <div id="student-receipt-qr-host" class="hidden"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY QR PASS (UNLOCKED FOR 2026-DEC PAID STUDENTS) -->
       <section id="stu-tab-qr" class="stu-tab-panel hidden space-y-4">
         <!-- Locked State (when 2026-Dec is not confirmed paid) -->
         <div id="qr-pass-locked" class="hidden bg-white border border-amber-200 rounded-2xl p-6 sm:p-8 text-center space-y-3 shadow-sm">
@@ -282,29 +302,41 @@
             <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ 2026/12 Verified</span>
           </div>
 
-          <!-- 5 Selectable Card Designs -->
+          <!-- 8 Selectable Artwork Card Designs -->
           <div class="space-y-1.5">
-            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Choose Card Theme</p>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="qr-theme-picker">
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Choose Artwork Design (8 Styles)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="qr-theme-picker">
               <button type="button" data-qr-theme="charcoal_gold" class="qr-theme-btn p-2.5 rounded-xl border-2 border-slate-900 bg-zinc-50 text-left space-y-1.5 transition-all">
-                <div class="h-5 rounded-md border border-[#d4af6a]" style="background:linear-gradient(90deg,#262523 75%,#d4af6a 100%);"></div>
+                <div class="h-6 rounded-md border border-[#d4af6a]" style="background:linear-gradient(120deg,#1f1e1c 55%,#3b3324 82%,#e8c882 100%);"></div>
                 <div class="text-[11px] font-extrabold text-zinc-900">Charcoal &amp; Gold</div>
               </button>
-              <button type="button" data-qr-theme="navy_silver" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
-                <div class="h-5 rounded-md border border-slate-300" style="background:linear-gradient(90deg,#0b1f3a 75%,#cbd5e1 100%);"></div>
-                <div class="text-[11px] font-extrabold text-zinc-900">Navy &amp; Silver</div>
+              <button type="button" data-qr-theme="aurora_chem" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-teal-400" style="background:linear-gradient(120deg,#0b1120 20%,#0f766e 65%,#38bdf8 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Aurora Chem</div>
               </button>
-              <button type="button" data-qr-theme="obsidian_sky" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
-                <div class="h-5 rounded-md border border-sky-400" style="background:linear-gradient(90deg,#111827 75%,#38bdf8 100%);"></div>
-                <div class="text-[11px] font-extrabold text-zinc-900">Obsidian Sky</div>
+              <button type="button" data-qr-theme="sakura_rose" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-rose-300" style="background:linear-gradient(120deg,#fff1f2 20%,#fecdd3 68%,#e11d48 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Sakura Rose</div>
               </button>
-              <button type="button" data-qr-theme="charcoal_emerald" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
-                <div class="h-5 rounded-md border border-emerald-400" style="background:linear-gradient(90deg,#18181b 75%,#34d399 100%);"></div>
-                <div class="text-[11px] font-extrabold text-zinc-900">Charcoal Mint</div>
+              <button type="button" data-qr-theme="blueprint_lab" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-sky-300" style="background:linear-gradient(120deg,#0c2461 25%,#1e3a8a 70%,#60a5fa 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Chem Blueprint</div>
+              </button>
+              <button type="button" data-qr-theme="sunset_wave" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-amber-400" style="background:linear-gradient(120deg,#2e1065 15%,#be185d 60%,#f59e0b 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Sunset Wave</div>
+              </button>
+              <button type="button" data-qr-theme="emerald_botanical" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-emerald-400" style="background:linear-gradient(120deg,#022c22 30%,#065f46 75%,#d4af6a 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Emerald Gold</div>
+              </button>
+              <button type="button" data-qr-theme="cyber_carbon" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
+                <div class="h-6 rounded-md border border-violet-400" style="background:linear-gradient(120deg,#09090b 40%,#312e81 78%,#22d3ee 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Cyber Orbit</div>
               </button>
               <button type="button" data-qr-theme="studio_white" class="qr-theme-btn p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-left space-y-1.5 transition-all">
-                <div class="h-5 rounded-md border border-zinc-300" style="background:linear-gradient(90deg,#ffffff 75%,#0f172a 100%);"></div>
-                <div class="text-[11px] font-extrabold text-zinc-900">Studio White</div>
+                <div class="h-6 rounded-md border border-zinc-300" style="background:linear-gradient(120deg,#ffffff 55%,#e2e8f0 85%,#0f172a 100%);"></div>
+                <div class="text-[11px] font-extrabold text-zinc-900">Studio Minimal</div>
               </button>
             </div>
           </div>
@@ -430,12 +462,94 @@
     let currentQrPassFilename = '';
 
     const QR_THEMES = {
-      charcoal_gold:    { bg: '#262523', topA: '#c8a25e', topB: '#f3d79e', border: '#d4af6a', text: '#ffffff', accent: '#efd298', phone: '#f4f4f5', monthBg: '#ffffff', monthTxt: '#18181b', qrBorder: 'transparent', lightCard: false },
-      navy_silver:      { bg: '#0b1f3a', topA: '#94a3b8', topB: '#e2e8f0', border: '#cbd5e1', text: '#ffffff', accent: '#cbd5e1', phone: '#f1f5f9', monthBg: '#ffffff', monthTxt: '#0f172a', qrBorder: 'transparent', lightCard: false },
-      obsidian_sky:     { bg: '#111827', topA: '#0284c7', topB: '#38bdf8', border: '#38bdf8', text: '#ffffff', accent: '#38bdf8', phone: '#f1f5f9', monthBg: '#ffffff', monthTxt: '#0f172a', qrBorder: 'transparent', lightCard: false },
-      charcoal_emerald: { bg: '#18181b', topA: '#059669', topB: '#34d399', border: '#34d399', text: '#ffffff', accent: '#34d399', phone: '#f4f4f5', monthBg: '#ffffff', monthTxt: '#18181b', qrBorder: 'transparent', lightCard: false },
-      studio_white:     { bg: '#ffffff', topA: '#0f172a', topB: '#334155', border: '#0f172a', text: '#0f172a', accent: '#0284c7', phone: '#334155', monthBg: '#f1f5f9', monthTxt: '#0f172a', qrBorder: '#0f172a', lightCard: true }
+      charcoal_gold:     { bgA: '#1c1b19', bgB: '#2d2923', art: 'benzene',   artCol: 'rgba(239,210,152,0.12)', topA: '#c8a25e', topB: '#f5dca4', border: '#d4af6a', text: '#ffffff', accent: '#efd298', phone: '#f4f4f5', monthBg: '#ffffff', monthTxt: '#18181b', qrBorder: 'transparent', lightCard: false },
+      aurora_chem:       { bgA: '#071326', bgB: '#0f2942', art: 'aurora',    artCol: 'rgba(56,189,248,0.22)',  topA: '#0d9488', topB: '#38bdf8', border: '#2dd4bf', text: '#ffffff', accent: '#5eead4', phone: '#e0f2fe', monthBg: '#ffffff', monthTxt: '#0f172a', qrBorder: 'transparent', lightCard: false },
+      sakura_rose:       { bgA: '#fff5f7', bgB: '#ffe4e8', art: 'sakura',    artCol: 'rgba(225,29,72,0.13)',   topA: '#be123c', topB: '#fb7185', border: '#fda4af', text: '#4c0519', accent: '#be123c', phone: '#881337', monthBg: '#ffffff', monthTxt: '#4c0519', qrBorder: '#fda4af', lightCard: true },
+      blueprint_lab:     { bgA: '#0a1f4d', bgB: '#163578', art: 'blueprint', artCol: 'rgba(147,197,253,0.16)', topA: '#60a5fa', topB: '#e0f2fe', border: '#93c5fd', text: '#ffffff', accent: '#93c5fd', phone: '#e0f2fe', monthBg: '#ffffff', monthTxt: '#0c2461', qrBorder: 'transparent', lightCard: false },
+      sunset_wave:       { bgA: '#240b36', bgB: '#6d184b', art: 'waves',     artCol: 'rgba(251,191,36,0.18)',  topA: '#ec4899', topB: '#fbbf24', border: '#f59e0b', text: '#ffffff', accent: '#fde68a', phone: '#fce7f3', monthBg: '#ffffff', monthTxt: '#240b36', qrBorder: 'transparent', lightCard: false },
+      emerald_botanical: { bgA: '#022c22', bgB: '#064e3b', art: 'benzene',   artCol: 'rgba(212,175,106,0.15)', topA: '#10b981', topB: '#efd298', border: '#d4af6a', text: '#ffffff', accent: '#efd298', phone: '#d1fae5', monthBg: '#ffffff', monthTxt: '#022c22', qrBorder: 'transparent', lightCard: false },
+      cyber_carbon:      { bgA: '#09090b', bgB: '#1e1b4b', art: 'orbit',     artCol: 'rgba(34,211,238,0.18)',  topA: '#6366f1', topB: '#22d3ee', border: '#22d3ee', text: '#ffffff', accent: '#67e8f9', phone: '#e0e7ff', monthBg: '#ffffff', monthTxt: '#09090b', qrBorder: 'transparent', lightCard: false },
+      studio_white:      { bgA: '#ffffff', bgB: '#f4f4f5', art: 'benzene',   artCol: 'rgba(15,23,42,0.06)',    topA: '#0f172a', topB: '#334155', border: '#0f172a', text: '#0f172a', accent: '#0284c7', phone: '#334155', monthBg: '#ffffff', monthTxt: '#0f172a', qrBorder: '#0f172a', lightCard: true }
     };
+
+    function drawHexagon(ctx, cx, cy, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 6;
+        const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    function drawThemeArtwork(ctx, t, W, H) {
+      ctx.save();
+      if (t.art === 'benzene') {
+        ctx.strokeStyle = t.artCol; ctx.lineWidth = 3;
+        const pts = [[760, 140, 62], [868, 202, 62], [760, 264, 62], [652, 202, 62], [976, 140, 62], [1110, 160, 56], [690, 440, 54], [784, 495, 54]];
+        pts.forEach(([cx, cy, r]) => {
+          drawHexagon(ctx, cx, cy, r);
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+        });
+      } else if (t.art === 'aurora') {
+        const g1 = ctx.createRadialGradient(980, 120, 40, 980, 120, 520);
+        g1.addColorStop(0, 'rgba(45, 212, 191, 0.36)'); g1.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+        const g2 = ctx.createRadialGradient(240, 620, 30, 240, 620, 460);
+        g2.addColorStop(0, 'rgba(16, 185, 129, 0.25)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(94, 234, 212, 0.18)'; ctx.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, 210 + i * 38);
+          ctx.bezierCurveTo(380, 90 + i * 45, 820, 340 - i * 30, W, 140 + i * 32);
+          ctx.stroke();
+        }
+      } else if (t.art === 'sakura') {
+        const g = ctx.createRadialGradient(1080, 130, 20, 1080, 130, 440);
+        g.addColorStop(0, 'rgba(251, 113, 133, 0.25)'); g.addColorStop(1, 'rgba(255, 241, 242, 0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        const petals = [[760, 130, 26, 0.4], [840, 190, 20, -0.5], [960, 115, 28, 0.8], [670, 240, 18, 1.1], [720, 420, 22, -0.3], [1160, 110, 24, 0.2], [580, 120, 16, 0.9]];
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
+        petals.forEach(([x, y, s, rot]) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+          ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        ctx.strokeStyle = 'rgba(190, 18, 60, 0.12)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(1050, 120, 190, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(1050, 120, 260, 0, Math.PI * 2); ctx.stroke();
+      } else if (t.art === 'blueprint') {
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.09)'; ctx.lineWidth = 1.5;
+        for (let x = 40; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 40; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.22)'; ctx.lineWidth = 2.5;
+        drawHexagon(ctx, 840, 145, 58); drawHexagon(ctx, 940, 202, 58);
+        ctx.beginPath(); ctx.arc(840, 145, 32, 0, Math.PI * 2); ctx.stroke();
+      } else if (t.art === 'waves') {
+        const glow = ctx.createRadialGradient(1120, 620, 40, 1120, 620, 560);
+        glow.addColorStop(0, 'rgba(245, 158, 11, 0.38)'); glow.addColorStop(0.6, 'rgba(236, 72, 153, 0.18)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 5; i++) {
+          ctx.strokeStyle = `rgba(253, 230, 138, ${0.14 - i * 0.02})`; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 520 + i * 28);
+          ctx.bezierCurveTo(320, 390 + i * 35, 760, 660 - i * 24, W, 380 + i * 30);
+          ctx.stroke();
+        }
+      } else if (t.art === 'orbit') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 2;
+        for (let i = -H; i < W; i += 28) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H, H); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)'; ctx.lineWidth = 2.5;
+        [0, 0.9, 1.8].forEach(rot => {
+          ctx.save(); ctx.translate(930, 360); ctx.rotate(rot);
+          ctx.beginPath(); ctx.ellipse(0, 0, 290, 95, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        });
+      }
+      ctx.restore();
+    }
 
     const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -449,6 +563,7 @@
           : 'stu-tab-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 flex items-center justify-center gap-1.5 transition-all';
       });
       if (tabId === 'stu-tab-top20') renderTop20Tab();
+      if (tabId === 'stu-tab-receipts') renderStudentReceiptsTab();
       if (tabId === 'stu-tab-qr') renderStudentQrTab();
       refreshIcons();
     }
@@ -541,6 +656,181 @@
       return y + lineH;
     }
 
+    function fallbackVerifyCode(studentId, ym) {
+      const seed = `${String(studentId || '').trim().toUpperCase()}|${String(ym || '').trim().toUpperCase()}|COG-CHEM-2026-TRUST`;
+      let h = 2166136261;
+      for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      let sig = '', v = (h >>> 0);
+      for (let i = 0; i < 4; i++) { sig += alphabet[v % alphabet.length]; v = Math.floor(v / alphabet.length) ^ ((h >>> (i * 5 + 3)) & 31); }
+      return `COG-${String(ym || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()}-${sig}`;
+    }
+
+    function renderStudentReceiptsTab() {
+      if (!studentPayload) return;
+      const stu = studentPayload.student || {};
+      const list = Array.isArray(studentPayload.confirmedPayments) ? studentPayload.confirmedPayments : [];
+      document.getElementById('receipts-count-pill').textContent = `${list.length} verified`;
+      const box = document.getElementById('student-receipts-list');
+      if (list.length === 0) {
+        box.innerHTML = '<div class="p-6 text-center bg-zinc-50 border border-zinc-200 rounded-xl space-y-1"><p class="text-xs font-bold text-zinc-700">No confirmed monthly receipts yet.</p><p class="text-[11px] text-zinc-500">Once both your Class Manager and Instructor confirm your monthly payment, your official receipt will appear here automatically.</p></div>';
+        return;
+      }
+      box.innerHTML = list.map((p, idx) => {
+        const code = (p.receipt && p.receipt !== 'PENDING-VERIFY') ? p.receipt : fallbackVerifyCode(stu.id, p.ym);
+        return `
+          <div class="p-3.5 bg-zinc-50 border border-zinc-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-zinc-900">${escapeHtml(p.ym)}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ CONFIRMED PAID</span>
+              </div>
+              <div class="text-[11px] text-zinc-500 mt-1">
+                Verify Code: <span class="font-mono font-bold text-emerald-800">${escapeHtml(code)}</span> • Paid: ${escapeHtml(p.date || 'Verified')} (${escapeHtml(p.method || 'Cash')})
+              </div>
+            </div>
+            <button type="button" data-dl-receipt-idx="${idx}" class="min-h-[38px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Receipt PNG
+            </button>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function downloadStudentReceiptPng(payItem) {
+      if (!studentPayload || !studentPayload.student || !payItem) return;
+      const stu = studentPayload.student;
+      const brand = (studentPayload.brandName || 'CHEMISTRY ONLINE GURU').toUpperCase();
+      const batchName = (stu.batches && stu.batches[0]) || 'A/L Chemistry';
+      const code = (payItem.receipt && payItem.receipt !== 'PENDING-VERIFY') ? payItem.receipt : fallbackVerifyCode(stu.id, payItem.ym);
+      const qrPayload = `COG-VERIFY|${stu.id}|${payItem.ym}|${code}`;
+
+      const qrHost = document.getElementById('student-receipt-qr-host');
+      qrHost.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrHost, { text: qrPayload, width: 320, height: 320, colorDark: '#064e3b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      }
+
+      const drawReceipt = (logoImg) => {
+        const qrSource = qrHost.querySelector('canvas') || qrHost.querySelector('img');
+        const W = 1284, H = 760;
+        const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.save();
+        drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 38);
+        ctx.clip();
+
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#ffffff'); bgGrad.addColorStop(0.55, '#f0fdf4'); bgGrad.addColorStop(1, '#ecfdf5');
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+        // Repeating anti-tamper watermark
+        ctx.save();
+        ctx.translate(W / 2, H / 2); ctx.rotate(-0.32);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.065)'; ctx.font = '900 32px Inter, system-ui, sans-serif';
+        const wmText = `VERIFIED • ${brand.slice(0, 22)} • ${code}`;
+        for (let wy = -520; wy <= 520; wy += 95) {
+          for (let wx = -900; wx <= 900; wx += 620) ctx.fillText(wmText, wx, wy);
+        }
+        ctx.restore();
+
+        // Top security banner
+        const hdrGrad = ctx.createLinearGradient(0, 0, W, 0);
+        hdrGrad.addColorStop(0, '#022c22'); hdrGrad.addColorStop(0.55, '#064e3b'); hdrGrad.addColorStop(1, '#047857');
+        ctx.fillStyle = hdrGrad; ctx.fillRect(0, 0, W, 168);
+
+        const rTextX = logoImg ? 174 : 54;
+        if (logoImg) {
+          drawRoundedRect(ctx, 48, 32, 104, 104, 18); ctx.fillStyle = '#ffffff'; ctx.fill();
+          const box = 84, sc = Math.min(box / (logoImg.width || 1), box / (logoImg.height || 1));
+          const dw = (logoImg.width || box) * sc, dh = (logoImg.height || box) * sc;
+          ctx.drawImage(logoImg, 48 + (104 - dw) / 2, 32 + (104 - dh) / 2, dw, dh);
+        }
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 36px Inter, system-ui, sans-serif';
+        ctx.fillText(brand.slice(0, logoImg ? 24 : 30), rTextX, 78);
+        ctx.fillStyle = '#a7f3d0'; ctx.font = '700 22px Inter, system-ui, sans-serif';
+        ctx.fillText('OFFICIAL VERIFIED PAYMENT RECEIPT', rTextX, 124);
+
+        const sealText = '✓ INSTRUCTOR VERIFIED';
+        ctx.font = '900 22px Inter, system-ui, sans-serif';
+        const sealW = ctx.measureText(sealText).width + 44;
+        drawRoundedRect(ctx, W - 54 - sealW, 54, sealW, 58, 16);
+        ctx.fillStyle = '#10b981'; ctx.fill();
+        ctx.fillStyle = '#022c22'; ctx.textAlign = 'center';
+        ctx.fillText(sealText, W - 54 - sealW / 2, 91);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#047857'; ctx.font = '800 20px Inter, system-ui, sans-serif';
+        ctx.fillText('STUDENT', 54, 226);
+        ctx.fillStyle = '#0f172a'; ctx.font = '900 44px Inter, system-ui, sans-serif';
+        const afterNameY = wrapCanvasText(ctx, stu.name, 54, 280, 680, 52, 2);
+
+        ctx.fillStyle = '#334155'; ctx.font = '800 28px monospace';
+        ctx.fillText(`INDEX: ${stu.id}`, 54, afterNameY + 12);
+
+        const boxY = Math.max(afterNameY + 42, 395);
+        drawRoundedRect(ctx, 54, boxY, 680, 126, 20);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+        ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 3; ctx.stroke();
+
+        ctx.fillStyle = '#64748b'; ctx.font = '700 18px Inter, system-ui, sans-serif';
+        ctx.fillText('CLASS / BATCH', 78, boxY + 34);
+        ctx.fillStyle = '#0f172a'; ctx.font = '800 24px Inter, system-ui, sans-serif';
+        ctx.fillText(batchName.slice(0, 38), 78, boxY + 66);
+        ctx.fillStyle = '#047857'; ctx.font = '800 22px Inter, system-ui, sans-serif';
+        ctx.fillText(`MONTH: ${payItem.ym}   •   DATE: ${payItem.date || 'Verified'}`, 78, boxY + 104);
+
+        const codeY = boxY + 148;
+        drawRoundedRect(ctx, 54, codeY, 680, 118, 22);
+        ctx.fillStyle = '#022c22'; ctx.fill();
+        ctx.fillStyle = '#6ee7b7'; ctx.font = '800 18px Inter, system-ui, sans-serif';
+        ctx.fillText('TAMPER-PROOF VERIFY CODE (UPLOAD THIS IMAGE TO WEBSITE)', 78, codeY + 36);
+        ctx.fillStyle = '#ffffff'; ctx.font = '900 42px monospace';
+        ctx.fillText(code, 78, codeY + 92);
+
+        const qrBoxSize = 420, qrBoxX = W - 54 - qrBoxSize, qrBoxY = 212;
+        drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize + 80, 26);
+        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.strokeStyle = '#047857'; ctx.lineWidth = 7; ctx.stroke();
+        if (qrSource) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(qrSource, qrBoxX + 34, qrBoxY + 26, qrBoxSize - 68, qrBoxSize - 68);
+          ctx.imageSmoothingEnabled = true;
+        }
+        ctx.fillStyle = '#064e3b'; ctx.font = '900 22px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('SCAN QR TO VERIFY', qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 24);
+        ctx.fillStyle = '#64748b'; ctx.font = '700 17px Inter, system-ui, sans-serif';
+        ctx.fillText('Valid only in live database', qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 54);
+        ctx.textAlign = 'left';
+
+        ctx.restore();
+        drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 38);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 6; ctx.stroke();
+
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `${stu.id}_${payItem.ym}_Verified_Receipt.png`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Downloaded ${payItem.ym} Verified Receipt!`, 'success');
+        }, 'image/png');
+      };
+
+      setTimeout(() => {
+        if (studentPayload.brandLogo) {
+          const img = new Image();
+          img.onload = () => drawReceipt(img);
+          img.onerror = () => drawReceipt(null);
+          img.src = studentPayload.brandLogo;
+        } else {
+          drawReceipt(null);
+        }
+      }, 80);
+    }
+
     function renderStudentQrTab() {
       if (!studentPayload) return;
       const stu = studentPayload.student || {};
@@ -580,8 +870,11 @@
         ctx.save();
         drawRoundedRect(ctx, 10, 10, W - 20, H - 20, 36);
         ctx.clip();
-        ctx.fillStyle = t.bg;
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, t.bgA); bgGrad.addColorStop(1, t.bgB);
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
+        drawThemeArtwork(ctx, t, W, H);
 
         // Top accent bar
         const topGrad = ctx.createLinearGradient(0, 0, W, 0);
@@ -706,6 +999,7 @@
       const lockBadge = document.getElementById('qr-tab-lock-badge');
       if (lockBadge) lockBadge.classList.toggle('hidden', isDecPaid);
       if (activeStuTab === 'stu-tab-top20') renderTop20Tab();
+      if (activeStuTab === 'stu-tab-receipts') renderStudentReceiptsTab();
       if (activeStuTab === 'stu-tab-qr') renderStudentQrTab();
     }
 
@@ -872,6 +1166,12 @@
         btn.addEventListener('click', () => switchStuTab(btn.dataset.stuTab));
       });
       document.getElementById('top20-exam-select').addEventListener('change', renderSelectedExamTop20);
+      document.getElementById('student-receipts-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-dl-receipt-idx]');
+        if (!btn || !studentPayload || !Array.isArray(studentPayload.confirmedPayments)) return;
+        const item = studentPayload.confirmedPayments[Number(btn.dataset.dlReceiptIdx)];
+        if (item) downloadStudentReceiptPng(item);
+      });
       document.querySelectorAll('.qr-theme-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedQrTheme = btn.dataset.qrTheme;
