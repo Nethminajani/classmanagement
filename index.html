@@ -401,6 +401,9 @@
       <button type="button" data-tab="tab-homework" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
         <i data-lucide="book-open-check" class="w-4 h-4"></i> <span>Homework</span>
       </button>
+      <button type="button" data-tab="tab-chempulse" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+        <i data-lucide="activity" class="w-4 h-4"></i> <span>ChemPulse</span>
+      </button>
       <button type="button" data-tab="tab-warnings" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i> <span>Warnings</span>
         <span id="nav-warn-badge-desktop" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">0</span>
@@ -1345,6 +1348,113 @@
       </div>
     </section>
 
+    <!-- ========================================================= -->
+    <!-- TAB: CHEMPULSE MCQ MARKS & SERIES RANKS (INST + TEACHER)  -->
+    <!-- ========================================================= -->
+    <section id="tab-chempulse" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i> ChemPulse MCQ Paper Marks
+            </h2>
+            <p class="text-[11px] text-slate-400">Create MCQ papers by series, type marks straight down your sorted roster (press <strong>Enter</strong> for next student), and students see their private progress &amp; series rank on <code>chempulse.html</code>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-export-chempulse-csv" class="min-h-[38px] bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Marks CSV
+            </button>
+          </div>
+        </div>
+
+        <form id="cp-create-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-800">
+          <input type="text" id="cp-series-input" list="cp-series-datalist" required placeholder="Series (e.g. ChemPulse Series 01)" class="sm:col-span-3 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <datalist id="cp-series-datalist"></datalist>
+          <input type="text" id="cp-title-input" required placeholder="Paper Title (e.g. Paper 01 - Atomic)" class="sm:col-span-3 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="cp-batch-select" aria-label="ChemPulse batch" class="sm:col-span-2 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          <input type="number" id="cp-max-input" required min="1" max="500" value="50" title="Max MCQ Marks" placeholder="Max (50)" class="sm:col-span-1 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input type="date" id="cp-date-input" required class="sm:col-span-2 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="sm:col-span-1 min-h-[40px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+          </button>
+        </form>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <label for="cp-active-paper-select" class="text-[11px] font-bold text-slate-400 shrink-0">Active Paper:</label>
+            <select id="cp-active-paper-select" class="flex-1 min-w-0 min-h-[38px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <button type="button" id="btn-cp-delete-paper" class="min-h-[38px] bg-slate-800 hover:bg-rose-600/20 border border-slate-700 text-rose-400 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Paper
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Graded</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-white" id="cp-kpi-graded">0</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="cp-kpi-total">of 0</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-sky-400 uppercase">Class Average</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-sky-400" id="cp-kpi-avg">0%</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="cp-kpi-avg-raw">0 / 50</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-emerald-400 uppercase">Highest Score</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-emerald-400" id="cp-kpi-high">—</span>
+            <span class="text-[11px] font-semibold text-slate-400 truncate max-w-[110px]" id="cp-kpi-high-stu">—</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-amber-400 uppercase">A Grades (75%+)</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-amber-400" id="cp-kpi-agrades">0</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="cp-kpi-passrate">0% Pass</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fast MCQ Entry List -->
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input type="text" id="cp-search-input" placeholder="Search student name or index (e.g. J2028001)..." class="sm:max-w-xs w-full min-h-[38px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <span class="text-[11px] text-slate-400">Type MCQ mark &amp; press <strong>Enter</strong> to jump to the next student (auto-saves).</span>
+        </div>
+        <div id="cp-marks-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Series Leaderboard & Below-50% Watchlist -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-emerald-500/30 p-4 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Series Top 10 Leaderboard
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="cp-series-badge">—</span>
+          </div>
+          <div id="cp-leaderboard-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-rose-500/30 p-4 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i> Needs Support (&lt; 50% on Active Paper)
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30" id="cp-weak-count">0 students</span>
+          </div>
+          <div id="cp-weak-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-settings" class="tab-content hidden space-y-4">
       <!-- GOOGLE SHEETS CLOUD CARD (TEACHER ONLY) -->
       <div id="teacher-cloud-panel" class="bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-900 border border-indigo-500/40 p-4 sm:p-5 rounded-2xl space-y-4">
@@ -1507,6 +1617,10 @@
       <button type="button" data-more-tab="tab-homework" data-roles="instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
         <i data-lucide="book-open-check" class="w-4 h-4 text-emerald-400"></i>
         <span>Homework Tracker (Green / Blue / Red)</span>
+      </button>
+      <button type="button" data-more-tab="tab-chempulse" data-roles="instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
+        <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i>
+        <span>ChemPulse MCQ Marks &amp; Ranks</span>
       </button>
       <button type="button" data-more-tab="tab-students" data-roles="manager,instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
         <i data-lucide="users" class="w-4 h-4 text-violet-400"></i>
@@ -1752,6 +1866,8 @@ function getOrCreateSheet(ss, name, headers) {
 
 const PAY_HEADERS = ['Key', 'StudentID', 'YearMonth', 'Amount_LKR', 'Method', 'Date', 'Receipt', 'Notes', 'ManagerPaid', 'ManagerDate', 'InstructorPaid', 'InstructorDate'];
 const HW_HEADERS = ['Key', 'HomeworkID', 'ClassID', 'Title', 'Date', 'StudentID', 'Status'];
+const CP_HEADERS = ['Key', 'PaperID', 'Series', 'Title', 'ClassID', 'Date', 'MaxMarks', 'StudentID', 'Marks'];
+const AUTH_HEADERS = ['StudentID', 'PinHash', 'UpdatedAt'];
 
 function doGet(e) {
   const pin = (e && e.parameter && e.parameter.pin) || '';
@@ -1765,6 +1881,7 @@ function doGet(e) {
   const paymentsSh = getOrCreateSheet(ss, 'Payments', PAY_HEADERS);
   const attSh = getOrCreateSheet(ss, 'Attendance', ['Key', 'StudentID', 'Date', 'Status']);
   const hwSh = getOrCreateSheet(ss, 'Homework', HW_HEADERS);
+  const cpSh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
   const logsSh = getOrCreateSheet(ss, 'Logs', ['LogID', 'Date', 'Time', 'Type', 'Message']);
 
   const settings = {};
@@ -1825,6 +1942,20 @@ function doGet(e) {
   });
   const homeworks = Object.keys(hwMap).map(k => hwMap[k]);
 
+  const cpMap = {};
+  cpSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const pid = r[1];
+    if (!pid) return;
+    if (!cpMap[pid]) {
+      cpMap[pid] = { id: pid, series: r[2] || 'ChemPulse Series 01', title: r[3] || 'Paper', classId: r[4] || '', date: r[5] || '', maxMarks: Number(r[6]) || 50, marks: {} };
+    }
+    if (r[7] && r[7] !== '__META__' && r[8] !== '') {
+      const val = Number(r[8]);
+      if (!isNaN(val)) cpMap[pid].marks[r[7]] = val;
+    }
+  });
+  const chempulse = Object.keys(cpMap).map(k => cpMap[k]);
+
   const logs = logsSh.getDataRange().getDisplayValues().slice(1)
     .filter(r => r[0])
     .map(r => ({ id: r[0], date: r[1], ts: r[2], type: r[3], text: r[4] }))
@@ -1842,6 +1973,7 @@ function doGet(e) {
       classes: classes,
       students: students,
       homeworks: homeworks,
+      chempulse: chempulse,
       logs: logs
     }
   });
@@ -1875,19 +2007,177 @@ function appendLog(ss, type, text) {
   logsSh.appendRow(['log_' + Date.now(), "'" + dateStr, timeStr, type, text]);
 }
 
+function hashStudentPin_(sid, pin) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(sid).toUpperCase() + '::COG_CP::' + String(pin).trim());
+  return raw.map(b => ('0' + ((b + 256) % 256).toString(16)).slice(-2)).join('');
+}
+
+function normPhone9_(p) {
+  const d = String(p || '').replace(/[^0-9]/g, '');
+  return d.length >= 9 ? d.slice(-9) : d;
+}
+
+function buildStudentChemPulsePayload_(ss, studentRow) {
+  const sid = String(studentRow[0]).trim();
+  const sName = String(studentRow[1] || '').trim();
+  const sClassIds = String(studentRow[4] || '').split(',').map(x => x.trim()).filter(Boolean);
+
+  const settingsSh = getOrCreateSheet(ss, 'Settings', ['Key', 'Value']);
+  const settings = {};
+  settingsSh.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) settings[r[0]] = r[1]; });
+
+  const clsSh = getOrCreateSheet(ss, 'Classes', ['ClassID', 'Name', 'MonthlyFee_LKR']);
+  const clsMap = {};
+  clsSh.getDataRange().getDisplayValues().slice(1).forEach(r => { if (r[0]) clsMap[r[0]] = r[1] || r[0]; });
+  const batchNames = sClassIds.map(c => clsMap[c] || c);
+
+  const cpSh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
+  const cpMap = {};
+  cpSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const pid = r[1];
+    if (!pid) return;
+    if (!cpMap[pid]) {
+      cpMap[pid] = { id: pid, series: r[2] || 'ChemPulse Series 01', title: r[3] || 'Paper', classId: r[4] || '', date: r[5] || '', maxMarks: Number(r[6]) || 50, marks: {} };
+    }
+    if (r[7] && r[7] !== '__META__' && r[8] !== '') {
+      const val = Number(r[8]);
+      if (!isNaN(val)) cpMap[pid].marks[r[7]] = val;
+    }
+  });
+
+  // Only include papers belonging to this student's enrolled batch(es) or where they have a mark
+  const papers = Object.keys(cpMap).map(k => cpMap[k]).filter(p => {
+    return (p.marks && p.marks[sid] != null) || (sClassIds.indexOf(p.classId) !== -1);
+  }).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+  const studentPapers = [];
+  const seriesBuckets = {};
+
+  papers.forEach(p => {
+    const allIds = Object.keys(p.marks || {});
+    const allScores = allIds.map(id => Number(p.marks[id])).filter(v => !isNaN(v));
+    const avgRaw = allScores.length ? (allScores.reduce((a, b) => a + b, 0) / allScores.length) : 0;
+    const avgPct = p.maxMarks > 0 ? Math.round((avgRaw / p.maxMarks) * 1000) / 10 : 0;
+
+    if (!seriesBuckets[p.series]) seriesBuckets[p.series] = { totals: {}, counts: {}, maxTotal: {} };
+    allIds.forEach(id => {
+      const sc = Number(p.marks[id]);
+      if (isNaN(sc)) return;
+      seriesBuckets[p.series].totals[id] = (seriesBuckets[p.series].totals[id] || 0) + sc;
+      seriesBuckets[p.series].maxTotal[id] = (seriesBuckets[p.series].maxTotal[id] || 0) + p.maxMarks;
+      seriesBuckets[p.series].counts[id] = (seriesBuckets[p.series].counts[id] || 0) + 1;
+    });
+
+    if (p.marks && p.marks[sid] != null) {
+      const myScore = Number(p.marks[sid]);
+      const myPct = p.maxMarks > 0 ? Math.round((myScore / p.maxMarks) * 1000) / 10 : 0;
+      const higherCount = allScores.filter(v => v > myScore).length;
+      const grade = myPct >= 75 ? 'A' : myPct >= 65 ? 'B' : myPct >= 55 ? 'C' : myPct >= 35 ? 'S' : 'W';
+      studentPapers.push({
+        id: p.id, series: p.series, title: p.title, date: p.date,
+        marks: myScore, maxMarks: p.maxMarks, pct: myPct, grade: grade,
+        rank: higherCount + 1, totalSat: allScores.length,
+        classAvgRaw: Math.round(avgRaw * 10) / 10, classAvgPct: avgPct
+      });
+    }
+  });
+
+  const seriesStats = {};
+  Object.keys(seriesBuckets).forEach(ser => {
+    const b = seriesBuckets[ser];
+    const participants = Object.keys(b.totals).map(id => ({
+      id: id,
+      pct: b.maxTotal[id] > 0 ? (b.totals[id] / b.maxTotal[id]) * 100 : 0,
+      total: b.totals[id]
+    }));
+    const me = participants.find(x => x.id === sid);
+    if (me) {
+      const higher = participants.filter(x => x.pct > me.pct).length;
+      seriesStats[ser] = {
+        rank: higher + 1,
+        totalParticipants: participants.length,
+        avgPct: Math.round(me.pct * 10) / 10,
+        papersSat: b.counts[sid] || 0
+      };
+    }
+  });
+
+  return {
+    brandName: settings.brandName || 'Chemistry Online Guru',
+    student: { id: sid, name: sName, batches: batchNames },
+    papers: studentPapers,
+    seriesStats: seriesStats
+  };
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return jsonOut({ ok: false, error: 'Server busy, retry' });
   try {
     const body = JSON.parse(e.postData.contents || '{}');
-    const role = resolveRole(body.pin);
-    if (!role) return jsonOut({ ok: false, error: 'Invalid PIN' });
-
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const action = body.action;
 
+    // Public Student ChemPulse Portal Actions (Index + Phone on 1st login -> Forced Secret PIN)
+    if (action === 'studentLogin' || action === 'studentSetPin') {
+      const stuSh = getOrCreateSheet(ss, 'Students', ['StudentID', 'Name', 'Phone', 'ParentPhone', 'ClassID', 'FeeTier']);
+      const stuRows = stuSh.getDataRange().getDisplayValues().slice(1);
+      const reqId = String(body.studentId || '').trim().toUpperCase();
+      const sRow = stuRows.find(r => String(r[0] || '').trim().toUpperCase() === reqId);
+      if (!sRow) return jsonOut({ ok: false, error: 'Student Index not found.' });
+
+      const sid = String(sRow[0]).trim();
+      const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
+      const authRows = authSh.getDataRange().getDisplayValues().slice(1);
+      const authRow = authRows.find(r => String(r[0] || '').trim().toUpperCase() === sid.toUpperCase());
+      const hasPin = Boolean(authRow && authRow[1]);
+
+      if (action === 'studentLogin') {
+        if (!hasPin) {
+          const inP = normPhone9_(body.phone);
+          const dbP1 = normPhone9_(sRow[2]);
+          const dbP2 = normPhone9_(sRow[3]);
+          if (!inP || (inP !== dbP1 && inP !== dbP2)) {
+            return jsonOut({ ok: false, error: 'Phone number does not match this Index.' });
+          }
+          return jsonOut({ ok: true, requiresPinSetup: true, student: { id: sid, name: sRow[1] } });
+        } else {
+          if (!body.pin) {
+            return jsonOut({ ok: false, pinAlreadySet: true, error: 'Secret PIN is already set. Please sign in with your PIN.' });
+          }
+          if (hashStudentPin_(sid, body.pin) !== String(authRow[1])) {
+            return jsonOut({ ok: false, pinAlreadySet: true, error: 'Incorrect Secret PIN.' });
+          }
+          return jsonOut({ ok: true, data: buildStudentChemPulsePayload_(ss, sRow) });
+        }
+      }
+
+      if (action === 'studentSetPin') {
+        const newPin = String(body.newPin || '').trim();
+        if (!/^[0-9]{4,6}$/.test(newPin)) return jsonOut({ ok: false, error: 'PIN must be 4 to 6 digits.' });
+        if (!hasPin) {
+          const inP = normPhone9_(body.phone);
+          const dbP1 = normPhone9_(sRow[2]);
+          const dbP2 = normPhone9_(sRow[3]);
+          if (!inP || (inP !== dbP1 && inP !== dbP2)) {
+            return jsonOut({ ok: false, error: 'Phone verification failed.' });
+          }
+        } else {
+          if (hashStudentPin_(sid, body.oldPin) !== String(authRow[1])) {
+            return jsonOut({ ok: false, error: 'Current PIN is incorrect.' });
+          }
+        }
+        const nowIso = new Date().toISOString();
+        upsertByKey(authSh, sid, [sid, hashStudentPin_(sid, newPin), "'" + nowIso]);
+        return jsonOut({ ok: true, pinSaved: true, data: buildStudentChemPulsePayload_(ss, sRow) });
+      }
+    }
+
+    const role = resolveRole(body.pin);
+    if (!role) return jsonOut({ ok: false, error: 'Invalid PIN' });
+
     // Server-side permission enforcement
-    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework'].indexOf(action) !== -1) {
+    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework', 'upsertChemPulsePaper', 'deleteChemPulsePaper', 'saveChemPulseMark', 'resetStudentPin'].indexOf(action) !== -1) {
       return jsonOut({ ok: false, error: 'Not allowed for Manager role' });
     }
     if (role === 'instructor' && ['clearLogs', 'pushAll'].indexOf(action) !== -1) {
@@ -1995,6 +2285,28 @@ function doPost(e) {
         upsertByKey(sh, key, [key, body.homeworkId, body.classId || '', body.title || 'Homework', "'" + (body.date || ''), sid, body.status]);
       });
       appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'upsertChemPulsePaper') {
+      const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
+      const cp = body.paper || {};
+      upsertByKey(sh, cp.id + '|__META__', [cp.id + '|__META__', cp.id, cp.series || 'ChemPulse Series 01', cp.title || 'Paper', cp.classId || '', "'" + (cp.date || ''), Number(cp.maxMarks || 50), '__META__', '']);
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'deleteChemPulsePaper') {
+      const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
+      deleteByKey(sh, body.paperId, 1);
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'saveChemPulseMark') {
+      const sh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
+      const key = body.paperId + '|' + body.studentId;
+      if (body.marks === '' || body.marks === null || typeof body.marks === 'undefined') {
+        deleteByKey(sh, key, 0);
+      } else {
+        upsertByKey(sh, key, [key, body.paperId, body.series || 'ChemPulse Series 01', body.title || 'Paper', body.classId || '', "'" + (body.date || ''), Number(body.maxMarks || 50), body.studentId, Number(body.marks)]);
+      }
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'resetStudentPin') {
+      const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
+      deleteByKey(authSh, body.studentId, 0);
+      appendLog(ss, 'attendance', body.logText);
     } else if (action === 'clearLogs') {
       const sh = getOrCreateSheet(ss, 'Logs', ['LogID', 'Date', 'Time', 'Type', 'Message']);
       if (sh.getLastRow() > 1) sh.deleteRows(2, sh.getLastRow() - 1);
@@ -2034,6 +2346,14 @@ function doPost(e) {
         });
       });
       resetTab('Homework', HW_HEADERS, hwRows);
+      const cpRows = [];
+      (d.chempulse || []).forEach(cp => {
+        cpRows.push([cp.id + '|__META__', cp.id, cp.series || 'ChemPulse Series 01', cp.title || 'Paper', cp.classId || '', "'" + (cp.date || ''), Number(cp.maxMarks || 50), '__META__', '']);
+        Object.keys(cp.marks || {}).forEach(sid => {
+          if (cp.marks[sid] !== '' && cp.marks[sid] != null) cpRows.push([cp.id + '|' + sid, cp.id, cp.series || 'ChemPulse Series 01', cp.title || 'Paper', cp.classId || '', "'" + (cp.date || ''), Number(cp.maxMarks || 50), sid, Number(cp.marks[sid])]);
+        });
+      });
+      resetTab('ChemPulse', CP_HEADERS, cpRows);
       resetTab('Logs', ['LogID', 'Date', 'Time', 'Type', 'Message'], (d.logs || []).slice().reverse().map(l => [l.id, "'" + l.date, l.ts, l.type, l.text]));
     }
     return jsonOut({ ok: true, role: role });
@@ -2124,6 +2444,10 @@ function doPost(e) {
             payments: {},
             attendance: { [`${ymCurr}-D1`]: 'absent', [`${ymCurr}-D2`]: 'absent', [`${ymCurr}-D3`]: 'present', [`${ymCurr}-D4`]: 'absent' }
           }
+        ],
+        chempulse: [
+          { id: 'cp_sample_1', series: 'ChemPulse Series 01', title: 'Paper 01 — Atomic Structure', classId: 'cls_2028_chem', date: d1, maxMarks: 50, marks: { 'J2028001': 42, 'J2028002': 36, 'J2028003': 31, 'J2028004': 22 } },
+          { id: 'cp_sample_2', series: 'ChemPulse Series 01', title: 'Paper 02 — Chemical Bonding', classId: 'cls_2028_chem', date: today, maxMarks: 50, marks: { 'J2028001': 45, 'J2028002': 39, 'J2028003': 34 } }
         ],
         homeworks: [
           {
@@ -2707,6 +3031,7 @@ function doPost(e) {
         if (Array.isArray(d.classes) && d.classes.length > 0) appData.classes = d.classes;
         if (Array.isArray(d.students)) appData.students = d.students;
         if (Array.isArray(d.homeworks)) appData.homeworks = d.homeworks;
+        if (Array.isArray(d.chempulse)) appData.chempulse = d.chempulse;
         if (Array.isArray(d.logs)) appData.logs = d.logs;
 
         saveData();
@@ -2909,7 +3234,7 @@ function doPost(e) {
       });
 
       const moreBtn = document.getElementById('btn-mobile-more');
-      const isMoreActive = ['tab-homework', 'tab-students', 'tab-print', 'tab-remind', 'tab-settings'].includes(tabId);
+      const isMoreActive = ['tab-homework', 'tab-chempulse', 'tab-students', 'tab-print', 'tab-remind', 'tab-settings'].includes(tabId);
       moreBtn.className = isMoreActive
         ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-indigo-400 bg-indigo-500/15'
         : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-400';
@@ -2961,6 +3286,7 @@ function doPost(e) {
       }
       if (activeTabId === 'tab-attendance') renderAttendanceSheet();
       if (activeTabId === 'tab-homework') renderHomeworkTab();
+      if (activeTabId === 'tab-chempulse') renderChemPulseTab();
       if (activeTabId === 'tab-warnings') renderWarningsTab();
       if (activeTabId === 'tab-dashboard') renderDashboard();
       if (activeTabId === 'tab-students') renderStudentDirectory();
@@ -3919,6 +4245,263 @@ function doPost(e) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Homework CSV exported!', 'success');
+    }
+
+    /* ========================================================= */
+    /* CHEMPULSE MCQ MARKS MODULE (INSTRUCTOR & TEACHER ONLY)    */
+    /* ========================================================= */
+    let activeChemPulseId = '';
+
+    function ensureChemPulseArray() {
+      if (!Array.isArray(appData.chempulse)) appData.chempulse = [];
+      return appData.chempulse;
+    }
+
+    function getChemPulseGrade(pct) {
+      if (pct >= 75) return { g: 'A', cls: 'bg-emerald-600 text-white' };
+      if (pct >= 65) return { g: 'B', cls: 'bg-sky-600 text-white' };
+      if (pct >= 55) return { g: 'C', cls: 'bg-indigo-600 text-white' };
+      if (pct >= 35) return { g: 'S', cls: 'bg-amber-500 text-white' };
+      return { g: 'W', cls: 'bg-rose-600 text-white' };
+    }
+
+    function getBatchChemPulsePapers(classId = null) {
+      const targetCid = classId || appData.activeClassId;
+      const all = ensureChemPulseArray();
+      const list = (!targetCid || targetCid === 'ALL') ? all.slice() : all.filter(p => p.classId === targetCid);
+      return list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
+
+    function getActiveChemPulsePaper() {
+      const list = getBatchChemPulsePapers();
+      if (list.length === 0) return null;
+      const found = list.find(p => p.id === activeChemPulseId);
+      if (found) return found;
+      activeChemPulseId = list[0].id;
+      return list[0];
+    }
+
+    function saveChemPulseStudentMark(paperId, studentId, rawVal) {
+      if (currentRole === 'manager') return;
+      const paper = ensureChemPulseArray().find(p => p.id === paperId);
+      const student = appData.students.find(s => s.id === studentId);
+      if (!paper || !student) return;
+      if (!paper.marks) paper.marks = {};
+
+      const strVal = String(rawVal == null ? '' : rawVal).trim();
+      let finalVal = '';
+      if (strVal !== '') {
+        let num = Number(strVal);
+        if (isNaN(num)) return;
+        if (num < 0) num = 0;
+        if (num > Number(paper.maxMarks || 50)) num = Number(paper.maxMarks || 50);
+        paper.marks[studentId] = num;
+        finalVal = num;
+      } else {
+        delete paper.marks[studentId];
+      }
+
+      const logText = `[${roleLabel()}] ChemPulse "${paper.title}": ${student.name} (${student.id}) = ${finalVal === '' ? 'CLEARED' : finalVal + '/' + paper.maxMarks}`;
+      addLog('attendance', logText);
+      saveData();
+      cloudPost({
+        action: 'saveChemPulseMark',
+        paperId: paper.id, series: paper.series, title: paper.title, classId: paper.classId,
+        date: paper.date, maxMarks: paper.maxMarks, studentId, marks: finalVal, logText
+      }, true);
+    }
+
+    function resetStudentChemPulsePin(studentId) {
+      if (currentRole === 'manager') return;
+      const s = appData.students.find(x => x.id === studentId);
+      if (!s) return;
+      askConfirm('Reset Student ChemPulse PIN?', `Reset ${s.name} (${s.id})'s Secret PIN so they can sign in with Index + Phone and set a new PIN?`, () => {
+        const logText = `[${roleLabel()}] reset ChemPulse Secret PIN for ${s.name} (${s.id})`;
+        addLog('attendance', logText);
+        saveData();
+        showToast(`Reset ChemPulse PIN for ${s.name}`, 'info');
+        cloudPost({ action: 'resetStudentPin', studentId: s.id, logText }, true);
+      });
+    }
+
+    function renderChemPulseTab() {
+      if (currentRole === 'manager') return;
+      const batchSel = document.getElementById('cp-batch-select');
+      if (batchSel) {
+        const prev = batchSel.value || (appData.activeClassId !== 'ALL' ? appData.activeClassId : (appData.classes[0] && appData.classes[0].id) || '');
+        batchSel.innerHTML = appData.classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prev && appData.classes.some(c => c.id === prev)) batchSel.value = prev;
+      }
+      const dateInp = document.getElementById('cp-date-input');
+      if (dateInp && !dateInp.value) dateInp.value = getTodayISO();
+
+      const allPapers = ensureChemPulseArray();
+      const seriesList = [...new Set(allPapers.map(p => p.series).filter(Boolean))];
+      const dl = document.getElementById('cp-series-datalist');
+      if (dl) dl.innerHTML = seriesList.map(ser => `<option value="${escapeHtml(ser)}"></option>`).join('');
+
+      const papers = getBatchChemPulsePapers();
+      const activeSel = document.getElementById('cp-active-paper-select');
+      if (papers.length === 0) {
+        activeSel.innerHTML = '<option value="">No ChemPulse papers yet — create one above</option>';
+        activeChemPulseId = '';
+      } else {
+        const activeP = getActiveChemPulsePaper();
+        activeSel.innerHTML = papers.map(p => {
+          const cls = getClassById(p.classId);
+          return `<option value="${escapeHtml(p.id)}" ${activeP && p.id === activeP.id ? 'selected' : ''}>[${escapeHtml(p.series)}] ${escapeHtml(p.title)} (${p.maxMarks} MCQ • ${escapeHtml(cls.name)})</option>`;
+        }).join('');
+      }
+
+      const activeP = getActiveChemPulsePaper();
+      const students = (activeP ? appData.students.filter(s => studentInClass(s, activeP.classId)) : getFilteredStudents())
+        .slice()
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+      // KPIs for active paper
+      const scores = [];
+      let topScore = -1, topStudent = null, aCount = 0, passCount = 0;
+      const maxM = activeP ? Number(activeP.maxMarks || 50) : 50;
+      students.forEach(s => {
+        if (activeP && activeP.marks && activeP.marks[s.id] != null && activeP.marks[s.id] !== '') {
+          const val = Number(activeP.marks[s.id]);
+          if (!isNaN(val)) {
+            scores.push(val);
+            const pct = (val / maxM) * 100;
+            if (pct >= 75) aCount++;
+            if (pct >= 35) passCount++;
+            if (val > topScore) { topScore = val; topStudent = s; }
+          }
+        }
+      });
+      const avgRaw = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      const avgPct = maxM > 0 ? Math.round((avgRaw / maxM) * 1000) / 10 : 0;
+      document.getElementById('cp-kpi-graded').textContent = scores.length;
+      document.getElementById('cp-kpi-total').textContent = `of ${students.length}`;
+      document.getElementById('cp-kpi-avg').textContent = scores.length ? `${avgPct}%` : '—';
+      document.getElementById('cp-kpi-avg-raw').textContent = scores.length ? `${avgRaw.toFixed(1)} / ${maxM}` : `0 / ${maxM}`;
+      document.getElementById('cp-kpi-high').textContent = topScore >= 0 ? `${topScore}/${maxM}` : '—';
+      document.getElementById('cp-kpi-high-stu').textContent = topStudent ? topStudent.name : '—';
+      document.getElementById('cp-kpi-agrades').textContent = aCount;
+      document.getElementById('cp-kpi-passrate').textContent = scores.length ? `${Math.round((passCount / scores.length) * 100)}% Pass` : '0% Pass';
+
+      const q = (document.getElementById('cp-search-input').value || '').toLowerCase().trim();
+      const filtered = q ? students.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) : students;
+
+      const listEl = document.getElementById('cp-marks-list');
+      if (!activeP) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Create a ChemPulse MCQ paper above to start entering marks.</p>';
+      } else if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No students match your search.</p>';
+      } else {
+        listEl.innerHTML = filtered.map((s, idx) => {
+          const hasMark = activeP.marks && activeP.marks[s.id] != null && activeP.marks[s.id] !== '';
+          const val = hasMark ? Number(activeP.marks[s.id]) : '';
+          const pct = hasMark ? Math.round((val / maxM) * 1000) / 10 : null;
+          const g = hasMark ? getChemPulseGrade(pct) : null;
+          const rank = hasMark ? (scores.filter(v => v > val).length + 1) : null;
+          return `
+            <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono font-bold text-slate-400">${escapeHtml(s.id)}</span>
+                  <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="font-bold text-xs text-white hover:text-indigo-300 truncate text-left">${escapeHtml(s.name)}</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${hasMark ? `<span class="text-[10px] font-bold text-slate-400">#${rank}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-black ${g.cls}">${g.g} (${pct}%)</span>` : '<span class="text-[10px] text-slate-500">Not entered</span>'}
+                <div class="flex items-center gap-1">
+                  <input type="number" min="0" max="${maxM}" step="1" value="${val}" data-cp-mark-input="${escapeHtml(s.id)}" data-cp-idx="${idx}" placeholder="—" class="cp-mark-inp w-16 min-h-[34px] bg-slate-900 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <span class="text-[10px] font-bold text-slate-400">/${maxM}</span>
+                </div>
+                <button type="button" data-cp-reset-pin="${escapeHtml(s.id)}" title="Reset student's ChemPulse Secret PIN" class="min-h-[32px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-slate-400 hover:text-amber-300 border border-slate-700 text-[10px] font-bold flex items-center gap-1">
+                  <i data-lucide="key-round" class="w-3 h-3"></i> Reset PIN
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Series Leaderboard & Below-50% Watchlist
+      const activeSeries = activeP ? activeP.series : '';
+      document.getElementById('cp-series-badge').textContent = activeSeries || '—';
+      const seriesPapers = activeP ? allPapers.filter(p => p.series === activeSeries && p.classId === activeP.classId) : [];
+      const seriesRankings = [];
+      students.forEach(s => {
+        let tot = 0, totMax = 0, cnt = 0;
+        seriesPapers.forEach(p => {
+          if (p.marks && p.marks[s.id] != null && p.marks[s.id] !== '') {
+            tot += Number(p.marks[s.id]);
+            totMax += Number(p.maxMarks || 50);
+            cnt++;
+          }
+        });
+        if (cnt > 0 && totMax > 0) {
+          seriesRankings.push({ student: s, pct: Math.round((tot / totMax) * 1000) / 10, cnt, tot, totMax });
+        }
+      });
+      seriesRankings.sort((a, b) => b.pct - a.pct);
+
+      const lbEl = document.getElementById('cp-leaderboard-list');
+      lbEl.innerHTML = seriesRankings.length === 0
+        ? '<p class="text-xs text-slate-400 text-center py-4">Enter marks to see the series leaderboard.</p>'
+        : seriesRankings.slice(0, 10).map((x, i) => `
+            <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 font-black text-[11px] flex items-center justify-center shrink-0">#${i + 1}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">${escapeHtml(x.student.name)}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${escapeHtml(x.student.id)} • ${x.cnt} paper${x.cnt === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-emerald-600 text-white shrink-0">${x.pct}%</span>
+            </div>
+          `).join('');
+
+      const weak = [];
+      if (activeP) {
+        students.forEach(s => {
+          if (activeP.marks && activeP.marks[s.id] != null && activeP.marks[s.id] !== '') {
+            const val = Number(activeP.marks[s.id]);
+            const pct = Math.round((val / maxM) * 1000) / 10;
+            if (pct < 50) weak.push({ student: s, val, pct });
+          }
+        });
+        weak.sort((a, b) => a.pct - b.pct);
+      }
+      document.getElementById('cp-weak-count').textContent = `${weak.length} student${weak.length === 1 ? '' : 's'}`;
+      const wkEl = document.getElementById('cp-weak-list');
+      wkEl.innerHTML = weak.length === 0
+        ? '<p class="text-xs text-emerald-400 text-center py-4 font-semibold">No students below 50% on this paper!</p>'
+        : weak.map(x => `
+            <div class="p-2.5 bg-slate-950 border border-rose-500/30 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${escapeHtml(x.student.name)}</div>
+                <div class="text-[10px] font-mono text-rose-400 font-bold">${escapeHtml(x.student.id)} • ${x.val}/${maxM} (${x.pct}%)</div>
+              </div>
+              <button type="button" data-open-student-desk="${escapeHtml(x.student.id)}" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold shrink-0">Desk</button>
+            </div>
+          `).join('');
+    }
+
+    function exportChemPulseCSV() {
+      const papers = getBatchChemPulsePapers();
+      if (papers.length === 0) { showToast('No ChemPulse papers to export yet.', 'warn'); return; }
+      const students = getFilteredStudents().slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      const header = ['Index', 'Name', 'Batch', ...papers.map(p => `[${p.series}] ${p.title} (/${p.maxMarks})`)];
+      const rows = [header];
+      students.forEach(s => {
+        const cls = getClassById(s.classId);
+        rows.push([s.id, s.name, cls.name, ...papers.map(p => (p.marks && p.marks[s.id] != null) ? p.marks[s.id] : '')]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `ChemPulse_Marks_${getTodayISO()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('ChemPulse CSV exported!', 'success');
     }
 
     /* ========================================================= */
@@ -5157,7 +5740,7 @@ function doPost(e) {
       document.getElementById('btn-cloud-push').addEventListener('click', () => {
         if (!isCloudConfigured()) { showToast('Connect URL & PIN first.', 'warn'); return; }
         askConfirm('Push Local Data to Sheet', 'Overwrite Google Sheet tabs with local device data?', () => {
-          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), logs: appData.logs } }, false);
+          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), chempulse: ensureChemPulseArray(), logs: appData.logs } }, false);
         });
       });
       document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
@@ -5364,6 +5947,78 @@ function doPost(e) {
         if (matBtn) {
           markStudentHomework(matBtn.dataset.hwMatrixId, matBtn.dataset.hwMatrixStudent, matBtn.dataset.hwMatrixNext);
         }
+      });
+
+      // ChemPulse MCQ Tab Events
+      document.getElementById('cp-create-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (currentRole === 'manager') return;
+        const series = document.getElementById('cp-series-input').value.trim() || 'ChemPulse Series 01';
+        const title = document.getElementById('cp-title-input').value.trim();
+        const classId = document.getElementById('cp-batch-select').value;
+        const maxMarks = Math.max(1, Number(document.getElementById('cp-max-input').value || 50));
+        const date = document.getElementById('cp-date-input').value || getTodayISO();
+        if (!title || !classId) return;
+        const newPaper = { id: 'cp_' + Date.now(), series, title, classId, date, maxMarks, marks: {} };
+        ensureChemPulseArray().unshift(newPaper);
+        activeChemPulseId = newPaper.id;
+        document.getElementById('cp-title-input').value = '';
+        const logText = `[${roleLabel()}] Created ChemPulse paper "${title}" (${series}, /${maxMarks})`;
+        addLog('attendance', logText);
+        saveData();
+        showToast(`Created ChemPulse paper: ${title}`, 'success');
+        renderAll();
+        cloudPost({ action: 'upsertChemPulsePaper', paper: newPaper, logText }, true);
+      });
+      document.getElementById('cp-active-paper-select').addEventListener('change', (e) => {
+        activeChemPulseId = e.target.value;
+        renderChemPulseTab();
+        refreshIcons();
+      });
+      document.getElementById('cp-search-input').addEventListener('input', () => { renderChemPulseTab(); refreshIcons(); });
+      document.getElementById('btn-export-chempulse-csv').addEventListener('click', exportChemPulseCSV);
+      document.getElementById('btn-cp-delete-paper').addEventListener('click', () => {
+        if (currentRole === 'manager') return;
+        const p = getActiveChemPulsePaper();
+        if (!p) return;
+        askConfirm('Delete ChemPulse Paper?', `Delete "${p.title}" (${p.series}) and all its MCQ marks?`, () => {
+          appData.chempulse = ensureChemPulseArray().filter(x => x.id !== p.id);
+          activeChemPulseId = '';
+          const logText = `[${roleLabel()}] Deleted ChemPulse paper "${p.title}"`;
+          addLog('attendance', logText);
+          saveData();
+          showToast(`Deleted "${p.title}"`, 'warn');
+          renderAll();
+          cloudPost({ action: 'deleteChemPulsePaper', paperId: p.id, logText }, true);
+        });
+      });
+      document.getElementById('tab-chempulse').addEventListener('click', (e) => {
+        const deskBtn = e.target.closest('[data-open-student-desk]');
+        if (deskBtn) { selectedStudentId = deskBtn.dataset.openStudentDesk; switchTab('tab-checkin'); return; }
+        const resetBtn = e.target.closest('[data-cp-reset-pin]');
+        if (resetBtn) { resetStudentChemPulsePin(resetBtn.dataset.cpResetPin); }
+      });
+      document.getElementById('cp-marks-list').addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-cp-mark-input]');
+        if (!inp) return;
+        const p = getActiveChemPulsePaper();
+        if (!p) return;
+        saveChemPulseStudentMark(p.id, inp.dataset.cpMarkInput, inp.value);
+        renderChemPulseTab();
+        refreshIcons();
+      });
+      document.getElementById('cp-marks-list').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const inp = e.target.closest('[data-cp-mark-input]');
+        if (!inp) return;
+        e.preventDefault();
+        const nextIdx = Number(inp.dataset.cpIdx) + 1;
+        const p = getActiveChemPulsePaper();
+        if (p) saveChemPulseStudentMark(p.id, inp.dataset.cpMarkInput, inp.value);
+        renderChemPulseTab();
+        refreshIcons();
+        const nextInp = document.querySelector(`[data-cp-idx="${nextIdx}"]`);
+        if (nextInp) { nextInp.focus(); nextInp.select(); }
       });
 
       // Warnings Tab clicks
