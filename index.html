@@ -91,6 +91,7 @@
     body.studio-light #enrolled-pass-modal,
     body.studio-light #receipt-card-modal,
     body.studio-light #payment-confirmed-modal,
+    body.studio-light #student-pin-modal,
     body.studio-light #confirm-modal,
     body.studio-light #mobile-more-sheet { background-color: rgba(24, 24, 27, 0.45) !important; }
     body.studio-light #camera-placeholder { background-color: #f8f8f7 !important; }
@@ -1816,6 +1817,39 @@
     </div>
   </div>
 
+  <!-- MODAL: MANAGE STUDENT PORTAL SECRET PIN (INSTRUCTOR & TEACHER ONLY) -->
+  <div id="student-pin-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl relative animate-pop">
+      <button type="button" id="btn-close-student-pin-modal" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="space-y-1 pr-6">
+        <h3 class="font-extrabold text-white text-base flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i> Student Portal PIN
+        </h3>
+        <p class="text-xs text-slate-400" id="student-pin-modal-sub">Student Name (Index)</p>
+      </div>
+
+      <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+        <p class="text-[11px] font-bold text-slate-300">Option 1 — Reset to First-Time Login</p>
+        <p class="text-[11px] text-slate-400">Clears their Secret PIN so they can sign in with Index + Phone and set a new PIN themselves.</p>
+        <button type="button" id="btn-modal-reset-stu-pin" class="w-full min-h-[38px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset PIN (Allow Phone Login)
+        </button>
+      </div>
+
+      <form id="staff-set-stu-pin-form" class="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-2.5">
+        <input type="hidden" id="staff-stu-pin-id" />
+        <p class="text-[11px] font-bold text-slate-300">Option 2 — Set a New Secret PIN Directly</p>
+        <input type="text" id="staff-stu-new-pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Enter 4–6 digit PIN (e.g. 1234)" class="w-full min-h-[40px] bg-slate-900 border border-slate-700 text-white text-center font-mono font-bold tracking-[0.25em] rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:tracking-normal placeholder:font-sans" />
+        <button type="submit" class="w-full min-h-[38px] bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i> Save New PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: IN-PAGE CONFIRMATION -->
   <div id="confirm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl animate-pop">
@@ -2303,7 +2337,7 @@ function doPost(e) {
     if (!role) return jsonOut({ ok: false, error: 'Invalid PIN' });
 
     // Server-side permission enforcement
-    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework', 'upsertChemPulsePaper', 'deleteChemPulsePaper', 'saveChemPulseMark', 'resetStudentPin'].indexOf(action) !== -1) {
+    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework', 'upsertChemPulsePaper', 'deleteChemPulsePaper', 'saveChemPulseMark', 'resetStudentPin', 'setStudentPinByStaff'].indexOf(action) !== -1) {
       return jsonOut({ ok: false, error: 'Not allowed for Manager role' });
     }
     if (role === 'instructor' && ['clearLogs', 'pushAll'].indexOf(action) !== -1) {
@@ -2316,15 +2350,41 @@ function doPost(e) {
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'markBatchAttendance') {
       const sh = getOrCreateSheet(ss, 'Attendance', ['Key', 'StudentID', 'Date', 'Status']);
-      (body.studentIds || []).forEach(sid => {
-        upsertByKey(sh, sid + '|' + body.date, [sid + '|' + body.date, sid, "'" + body.date, body.status]);
-      });
+      const ids = body.studentIds || [];
+      if (ids.length) {
+        const vals = sh.getDataRange().getDisplayValues();
+        const rowMap = {};
+        for (let i = 1; i < vals.length; i++) rowMap[vals[i][0]] = i + 1;
+        const toAppend = [];
+        ids.forEach(sid => {
+          const key = sid + '|' + body.date;
+          const row = [key, sid, "'" + body.date, body.status];
+          if (rowMap[key]) {
+            sh.getRange(rowMap[key], 1, 1, 4).setValues([row]);
+          } else {
+            toAppend.push(row);
+          }
+        });
+        if (toAppend.length) {
+          sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, 4).setValues(toAppend);
+        }
+      }
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'clearBatchAttendance') {
       const sh = getOrCreateSheet(ss, 'Attendance', ['Key', 'StudentID', 'Date', 'Status']);
-      (body.studentIds || []).forEach(sid => {
-        deleteByKey(sh, sid + '|' + body.date, 0);
-      });
+      const targetKeys = {};
+      (body.studentIds || []).forEach(sid => { targetKeys[sid + '|' + body.date] = true; });
+      const vals = sh.getDataRange().getDisplayValues();
+      const kept = [];
+      let removed = false;
+      for (let i = 1; i < vals.length; i++) {
+        if (targetKeys[vals[i][0]]) { removed = true; }
+        else { kept.push(vals[i]); }
+      }
+      if (removed) {
+        if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();
+        if (kept.length) sh.getRange(2, 1, kept.length, 4).setValues(kept.map(r => [r[0], r[1], "'" + r[2], r[3]]));
+      }
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'savePayment') {
       clearChemPulseCache_();
@@ -2409,10 +2469,25 @@ function doPost(e) {
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'markBatchHomework') {
       const sh = getOrCreateSheet(ss, 'Homework', HW_HEADERS);
-      (body.studentIds || []).forEach(sid => {
-        const key = body.homeworkId + '|' + sid;
-        upsertByKey(sh, key, [key, body.homeworkId, body.classId || '', body.title || 'Homework', "'" + (body.date || ''), sid, body.status]);
-      });
+      const ids = body.studentIds || [];
+      if (ids.length) {
+        const vals = sh.getDataRange().getDisplayValues();
+        const rowMap = {};
+        for (let i = 1; i < vals.length; i++) rowMap[vals[i][0]] = i + 1;
+        const toAppend = [];
+        ids.forEach(sid => {
+          const key = body.homeworkId + '|' + sid;
+          const row = [key, body.homeworkId, body.classId || '', body.title || 'Homework', "'" + (body.date || ''), sid, body.status];
+          if (rowMap[key]) {
+            sh.getRange(rowMap[key], 1, 1, HW_HEADERS.length).setValues([row]);
+          } else {
+            toAppend.push(row);
+          }
+        });
+        if (toAppend.length) {
+          sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, HW_HEADERS.length).setValues(toAppend);
+        }
+      }
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'upsertChemPulsePaper') {
       clearChemPulseCache_();
@@ -2436,9 +2511,25 @@ function doPost(e) {
       }
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'resetStudentPin') {
-      clearChemPulseCache_();
       const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
-      deleteByKey(authSh, body.studentId, 0);
+      const targetId = String(body.studentId || '').trim().toUpperCase();
+      const vals = authSh.getDataRange().getDisplayValues();
+      for (let i = vals.length - 1; i >= 1; i--) {
+        if (String(vals[i][0] || '').trim().toUpperCase() === targetId) authSh.deleteRow(i + 1);
+      }
+      clearChemPulseCache_();
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'setStudentPinByStaff') {
+      const targetId = String(body.studentId || '').trim();
+      const newPin = String(body.newPin || '').trim();
+      if (!targetId || !/^[0-9]{4,6}$/.test(newPin)) return jsonOut({ ok: false, error: 'PIN must be 4 to 6 digits' });
+      const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
+      const vals = authSh.getDataRange().getDisplayValues();
+      for (let i = vals.length - 1; i >= 1; i--) {
+        if (String(vals[i][0] || '').trim().toUpperCase() === targetId.toUpperCase()) authSh.deleteRow(i + 1);
+      }
+      authSh.appendRow([targetId, hashStudentPin_(targetId, newPin), "'" + new Date().toISOString()]);
+      clearChemPulseCache_();
       appendLog(ss, 'attendance', body.logText);
     } else if (action === 'clearLogs') {
       const sh = getOrCreateSheet(ss, 'Logs', ['LogID', 'Date', 'Time', 'Type', 'Message']);
@@ -3827,6 +3918,7 @@ function doPost(e) {
               <button type="button" data-print-student="${escapeHtml(student.id)}" class="min-h-[40px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1">
                 <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Pass
               </button>
+              ${currentRole !== 'manager' ? `<button type="button" data-manage-stu-pin="${escapeHtml(student.id)}" class="min-h-[40px] bg-slate-800 hover:bg-amber-500/20 text-slate-200 border border-slate-700 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1"><i data-lucide="key-round" class="w-3.5 h-3.5"></i> Portal PIN</button>` : ''}
             </div>
           </div>
         </div>
@@ -4444,17 +4536,23 @@ function doPost(e) {
       }, true);
     }
 
-    function resetStudentChemPulsePin(studentId) {
+    function openStudentPinModal(studentId) {
       if (currentRole === 'manager') return;
       const s = appData.students.find(x => x.id === studentId);
       if (!s) return;
-      askConfirm('Reset Student ChemPulse PIN?', `Reset ${s.name} (${s.id})'s Secret PIN so they can sign in with Index + Phone and set a new PIN?`, () => {
-        const logText = `[${roleLabel()}] reset ChemPulse Secret PIN for ${s.name} (${s.id})`;
-        addLog('attendance', logText);
-        saveData();
-        showToast(`Reset ChemPulse PIN for ${s.name}`, 'info');
-        cloudPost({ action: 'resetStudentPin', studentId: s.id, logText }, true);
-      });
+      document.getElementById('staff-stu-pin-id').value = s.id;
+      document.getElementById('student-pin-modal-sub').textContent = `${s.name} (${s.id})`;
+      document.getElementById('staff-stu-new-pin').value = '';
+      document.getElementById('student-pin-modal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeStudentPinModal() {
+      document.getElementById('student-pin-modal').classList.add('hidden');
+    }
+
+    function resetStudentChemPulsePin(studentId) {
+      openStudentPinModal(studentId);
     }
 
     function renderChemPulseTab() {
@@ -5089,10 +5187,11 @@ function doPost(e) {
               <span>Attendance (${escapeHtml(appData.activeMonth)}):</span>
               <span class="font-bold text-slate-200">${ms.total > 0 ? `${ms.present}P • ${ms.late}L • ${ms.absent}A (${ms.pct}%)` : 'No dates yet'}</span>
             </div>
-            <div class="grid ${canEditDelete ? 'grid-cols-4' : 'grid-cols-2'} gap-1.5">
+            <div class="grid ${canEditDelete ? 'grid-cols-5' : 'grid-cols-2'} gap-1.5">
               <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="min-h-[36px] bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 rounded-xl text-[11px] font-bold">Desk</button>
               ${canEditDelete ? `<button type="button" data-edit-student="${escapeHtml(s.id)}" class="min-h-[36px] bg-slate-800 text-slate-200 border border-slate-700 rounded-xl text-[11px] font-bold">Edit</button>` : ''}
               <button type="button" data-print-student="${escapeHtml(s.id)}" class="min-h-[36px] bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-[11px] font-bold">Pass</button>
+              ${canEditDelete ? `<button type="button" data-manage-stu-pin="${escapeHtml(s.id)}" class="min-h-[36px] bg-slate-800 text-amber-400 border border-slate-700 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1" title="Manage Portal PIN"><i data-lucide="key-round" class="w-3.5 h-3.5"></i></button>` : ''}
               ${canEditDelete ? `<button type="button" data-delete-student="${escapeHtml(s.id)}" class="min-h-[36px] bg-rose-500/15 text-rose-400 border border-rose-500/30 rounded-xl text-[11px] flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
           </div>
@@ -5113,6 +5212,7 @@ function doPost(e) {
               <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-1 rounded-lg text-[11px] font-bold">Desk</button>
               ${canEditDelete ? `<button type="button" data-edit-student="${escapeHtml(s.id)}" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-1 rounded-lg text-[11px] font-bold">Edit</button>` : ''}
               <button type="button" data-print-student="${escapeHtml(s.id)}" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-2 py-1 rounded-lg text-[11px] font-bold">Pass</button>
+              ${canEditDelete ? `<button type="button" data-manage-stu-pin="${escapeHtml(s.id)}" class="bg-slate-800 hover:bg-amber-500/20 text-amber-400 border border-slate-700 px-2 py-1 rounded-lg text-[11px] font-bold inline-flex items-center align-middle gap-1" title="Reset or Change Student Portal PIN"><i data-lucide="key-round" class="w-3 h-3"></i> PIN</button>` : ''}
               ${canEditDelete ? `<button type="button" data-delete-student="${escapeHtml(s.id)}" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 px-2 py-1 rounded-lg text-[11px] inline-flex items-center align-middle"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
             </td>
           </tr>
@@ -5973,6 +6073,8 @@ function doPost(e) {
         if (openHwBtn) { switchTab('tab-homework'); return; }
         const receiptCardBtn = e.target.closest('[data-open-receipt-card]');
         if (receiptCardBtn) { openReceiptCardModal(receiptCardBtn.dataset.openReceiptCard, receiptCardBtn.dataset.receiptYm); return; }
+        const pinBtn = e.target.closest('[data-manage-stu-pin]');
+        if (pinBtn) { openStudentPinModal(pinBtn.dataset.manageStuPin); return; }
         const printBtn = e.target.closest('[data-print-student]');
         if (printBtn) { switchTab('tab-print'); renderPrintStudio(printBtn.dataset.printStudent); }
       });
@@ -6179,6 +6281,33 @@ function doPost(e) {
         e.target.value = '';
       });
 
+      // Manage Student Portal PIN Modal
+      document.getElementById('btn-close-student-pin-modal').addEventListener('click', closeStudentPinModal);
+      document.getElementById('btn-modal-reset-stu-pin').addEventListener('click', () => {
+        const sid = document.getElementById('staff-stu-pin-id').value;
+        const s = appData.students.find(x => x.id === sid);
+        if (!s) return;
+        const logText = `[${roleLabel()}] reset Student Portal PIN for ${s.name} (${s.id})`;
+        addLog('attendance', logText);
+        saveData();
+        closeStudentPinModal();
+        showToast(`Reset Portal PIN for ${s.name} — they can now log in with Phone!`, 'success');
+        cloudPost({ action: 'resetStudentPin', studentId: s.id, logText }, false);
+      });
+      document.getElementById('staff-set-stu-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sid = document.getElementById('staff-stu-pin-id').value;
+        const newPin = document.getElementById('staff-stu-new-pin').value.trim();
+        const s = appData.students.find(x => x.id === sid);
+        if (!s || !/^[0-9]{4,6}$/.test(newPin)) { showToast('PIN must be 4–6 numbers.', 'warn'); return; }
+        const logText = `[${roleLabel()}] set new Student Portal PIN for ${s.name} (${s.id})`;
+        addLog('attendance', logText);
+        saveData();
+        closeStudentPinModal();
+        showToast(`Saved new Portal PIN for ${s.name}!`, 'success');
+        cloudPost({ action: 'setStudentPinByStaff', studentId: s.id, newPin, logText }, false);
+      });
+
       // Payment Confirmed Message Modal
       document.getElementById('btn-close-confirmed-modal').addEventListener('click', closePaymentConfirmedModal);
       document.getElementById('btn-confirmed-done').addEventListener('click', closePaymentConfirmedModal);
@@ -6356,6 +6485,8 @@ function doPost(e) {
       const handleRosterClick = (e) => {
         const deskBtn = e.target.closest('[data-open-student-desk]');
         if (deskBtn) { selectedStudentId = deskBtn.dataset.openStudentDesk; switchTab('tab-checkin'); return; }
+        const pinBtn = e.target.closest('[data-manage-stu-pin]');
+        if (pinBtn && currentRole !== 'manager') { openStudentPinModal(pinBtn.dataset.manageStuPin); return; }
         const editBtn = e.target.closest('[data-edit-student]');
         if (editBtn && currentRole !== 'manager') { startEditStudent(editBtn.dataset.editStudent); return; }
         const printBtn = e.target.closest('[data-print-student]');
@@ -6570,4 +6701,4 @@ function doPost(e) {
     });
   </script>
 </body>
-</h
+</html>
