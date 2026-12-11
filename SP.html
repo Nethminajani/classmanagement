@@ -172,15 +172,21 @@
 
       <!-- TAB 1: MY MARKS -->
       <section id="stu-tab-marks" class="stu-tab-panel space-y-5">
-      <!-- Series Picker Bar -->
-      <div class="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div>
-          <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">ChemPulse MCQ Series</p>
-          <h2 class="text-base font-extrabold text-zinc-900 mt-0.5" id="dash-welcome-name">Your Progress &amp; Ranking</h2>
+      <!-- Series & Category Picker Bar -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider" id="marks-cat-kicker">ChemPulse MCQ Series</p>
+            <h2 class="text-base font-extrabold text-zinc-900 mt-0.5" id="dash-welcome-name">Your Progress &amp; Ranking</h2>
+          </div>
+          <div class="inline-flex bg-zinc-100 border border-zinc-200 p-1 rounded-xl self-start sm:self-auto">
+            <button type="button" data-marks-cat="chempulse" class="marks-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition-all">ChemPulse <span id="cat-count-cp" class="ml-1 text-[10px] opacity-80">(0)</span></button>
+            <button type="button" data-marks-cat="exams" class="marks-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all">Exams <span id="cat-count-ex" class="ml-1 text-[10px] opacity-80">(0)</span></button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 pt-2 border-t border-zinc-100">
           <label for="series-select" class="text-xs font-bold text-zinc-600 shrink-0">Series:</label>
-          <select id="series-select" class="min-h-[40px] bg-zinc-50 border border-zinc-300 text-zinc-900 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 min-w-[200px]"></select>
+          <select id="series-select" class="flex-1 sm:flex-none min-h-[40px] bg-zinc-50 border border-zinc-300 text-zinc-900 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 min-w-[220px]"></select>
         </div>
       </div>
 
@@ -249,8 +255,11 @@
               </h2>
               <p class="text-[11px] text-zinc-500 mt-0.5" id="top20-exam-meta">Top 20 highest MCQ scorers for the selected ChemPulse exam.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="top20-exam-select" class="text-xs font-bold text-zinc-600 shrink-0">Exam:</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex bg-zinc-100 border border-zinc-200 p-1 rounded-xl">
+                <button type="button" data-top20-cat="chempulse" class="top20-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition-all">ChemPulse</button>
+                <button type="button" data-top20-cat="exams" class="top20-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all">Exams</button>
+              </div>
               <select id="top20-exam-select" class="min-h-[40px] bg-zinc-50 border border-zinc-300 text-zinc-900 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-900 min-w-[210px]"></select>
             </div>
           </div>
@@ -457,6 +466,8 @@
     }
 
     let activeStuTab = 'stu-tab-marks';
+    let activeMarksCat = 'chempulse'; // 'chempulse' | 'exams'
+    let activeTop20Cat = 'chempulse'; // 'chempulse' | 'exams'
     let selectedQrTheme = 'charcoal_gold';
     let currentQrPassBlob = null;
     let currentQrPassFilename = '';
@@ -568,14 +579,29 @@
       refreshIcons();
     }
 
+    function getActiveTop20Boards() {
+      if (!studentPayload) return [];
+      return activeTop20Cat === 'exams'
+        ? (Array.isArray(studentPayload.generalExamLeaderboards) ? studentPayload.generalExamLeaderboards : [])
+        : (Array.isArray(studentPayload.examLeaderboards) ? studentPayload.examLeaderboards : []);
+    }
+
     function renderTop20Tab() {
       if (!studentPayload) return;
-      const boards = Array.isArray(studentPayload.examLeaderboards) ? studentPayload.examLeaderboards : [];
+      document.querySelectorAll('.top20-cat-btn').forEach(b => {
+        const act = b.dataset.top20Cat === activeTop20Cat;
+        b.className = act
+          ? 'top20-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition-all'
+          : 'top20-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all';
+      });
+      const boards = getActiveTop20Boards();
       const sel = document.getElementById('top20-exam-select');
       const prev = sel.value;
       if (boards.length === 0) {
-        sel.innerHTML = '<option value="">No exams yet</option>';
-        document.getElementById('top20-exam-meta').textContent = 'No ChemPulse exams have been graded yet.';
+        sel.innerHTML = '<option value="">No results yet</option>';
+        document.getElementById('top20-exam-meta').textContent = activeTop20Cat === 'exams'
+          ? 'No exams have been graded yet.'
+          : 'No ChemPulse MCQ papers have been graded yet.';
         document.getElementById('top20-list').innerHTML = '<p class="text-xs text-zinc-500 text-center py-8">Top 20 rankings will appear here once marks are published.</p>';
         return;
       }
@@ -588,7 +614,7 @@
 
     function renderSelectedExamTop20() {
       if (!studentPayload) return;
-      const boards = Array.isArray(studentPayload.examLeaderboards) ? studentPayload.examLeaderboards : [];
+      const boards = getActiveTop20Boards();
       const examId = document.getElementById('top20-exam-select').value;
       const exam = boards.find(b => b.id === examId) || boards[boards.length - 1];
       if (!exam) return;
@@ -972,28 +998,66 @@
       }, 80);
     }
 
-    function renderStudentDashboard() {
-      if (!studentPayload) return;
-      const stu = studentPayload.student || {};
-      const papers = Array.isArray(studentPayload.papers) ? studentPayload.papers : [];
-      const seriesStats = studentPayload.seriesStats || {};
+    function getActiveStudentAssessments() {
+      if (!studentPayload) return { items: [], seriesStats: {} };
+      if (activeMarksCat === 'exams') {
+        return {
+          items: Array.isArray(studentPayload.generalExams) ? studentPayload.generalExams : [],
+          seriesStats: studentPayload.generalExamSeriesStats || {}
+        };
+      }
+      return {
+        items: Array.isArray(studentPayload.papers) ? studentPayload.papers : [],
+        seriesStats: studentPayload.seriesStats || {}
+      };
+    }
 
-      document.getElementById('dash-brand-name').textContent = `${studentPayload.brandName || 'Chemistry Online Guru'} — Student Portal`;
-      document.getElementById('dash-student-meta').textContent = `${stu.name || ''} • ${stu.id || ''}${(stu.batches && stu.batches.length) ? ' • ' + stu.batches.join(' / ') : ''}`;
-      document.getElementById('dash-welcome-name').textContent = `Welcome, ${stu.name || stu.id}`;
-
-      const seriesNames = [...new Set(papers.map(p => p.series).filter(Boolean))];
+    function populateMarksSeriesSelect() {
+      const { items } = getActiveStudentAssessments();
+      const seriesNames = [...new Set(items.map(p => p.series).filter(Boolean))];
       const sel = document.getElementById('series-select');
       const prev = sel.value;
       if (seriesNames.length === 0) {
-        sel.innerHTML = '<option value="ALL">All ChemPulse Papers</option>';
+        sel.innerHTML = activeMarksCat === 'exams'
+          ? '<option value="ALL">All Exams</option>'
+          : '<option value="ALL">All ChemPulse Papers</option>';
       } else {
         sel.innerHTML = seriesNames.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') +
           (seriesNames.length > 1 ? '<option value="ALL">All Series Combined</option>' : '');
         if (prev && (prev === 'ALL' || seriesNames.includes(prev))) sel.value = prev;
         else sel.value = seriesNames[seriesNames.length - 1];
       }
+      document.querySelectorAll('.marks-cat-btn').forEach(b => {
+        const act = b.dataset.marksCat === activeMarksCat;
+        b.className = act
+          ? 'marks-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition-all'
+          : 'marks-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition-all';
+      });
+      const kicker = document.getElementById('marks-cat-kicker');
+      if (kicker) kicker.textContent = activeMarksCat === 'exams' ? 'Official Exam Series' : 'ChemPulse MCQ Series';
+    }
 
+    function renderStudentDashboard() {
+      if (!studentPayload) return;
+      const stu = studentPayload.student || {};
+      const cpItems = Array.isArray(studentPayload.papers) ? studentPayload.papers : [];
+      const exItems = Array.isArray(studentPayload.generalExams) ? studentPayload.generalExams : [];
+
+      document.getElementById('dash-brand-name').textContent = `${studentPayload.brandName || 'Chemistry Online Guru'} — Student Portal`;
+      document.getElementById('dash-student-meta').textContent = `${stu.name || ''} • ${stu.id || ''}${(stu.batches && stu.batches.length) ? ' • ' + stu.batches.join(' / ') : ''}`;
+      document.getElementById('dash-welcome-name').textContent = `Welcome, ${stu.name || stu.id}`;
+
+      const cpCntEl = document.getElementById('cat-count-cp');
+      const exCntEl = document.getElementById('cat-count-ex');
+      if (cpCntEl) cpCntEl.textContent = `(${cpItems.length})`;
+      if (exCntEl) exCntEl.textContent = `(${exItems.length})`;
+
+      if (cpItems.length === 0 && exItems.length > 0 && activeMarksCat === 'chempulse') {
+        activeMarksCat = 'exams';
+        activeTop20Cat = 'exams';
+      }
+
+      populateMarksSeriesSelect();
       renderSelectedSeriesView();
       const isDecPaid = Boolean(stu.dec2026Paid);
       const lockBadge = document.getElementById('qr-tab-lock-badge');
@@ -1006,9 +1070,8 @@
     function renderSelectedSeriesView() {
       if (!studentPayload) return;
       const selectedSeries = document.getElementById('series-select').value;
-      const allPapers = Array.isArray(studentPayload.papers) ? studentPayload.papers : [];
+      const { items: allPapers, seriesStats } = getActiveStudentAssessments();
       const filtered = selectedSeries === 'ALL' ? allPapers : allPapers.filter(p => p.series === selectedSeries);
-      const seriesStats = studentPayload.seriesStats || {};
 
       // KPI 1: Series Rank
       const st = seriesStats[selectedSeries];
@@ -1162,6 +1225,19 @@
       document.getElementById('btn-mode-first').addEventListener('click', () => setLoginMode('first'));
       document.getElementById('btn-mode-pin').addEventListener('click', () => setLoginMode('pin'));
       document.getElementById('series-select').addEventListener('change', renderSelectedSeriesView);
+    document.querySelectorAll('.marks-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMarksCat = btn.dataset.marksCat;
+        populateMarksSeriesSelect();
+        renderSelectedSeriesView();
+      });
+    });
+    document.querySelectorAll('.top20-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTop20Cat = btn.dataset.top20Cat;
+        renderTop20Tab();
+      });
+    });
       document.querySelectorAll('.stu-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchStuTab(btn.dataset.stuTab));
       });
