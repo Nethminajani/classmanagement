@@ -369,6 +369,11 @@
           <select id="global-class-select" aria-label="Active class batch" class="w-full bg-transparent text-slate-100 text-xs font-bold focus:outline-none cursor-pointer truncate sm:max-w-[180px]"></select>
         </div>
 
+        <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700/80 px-2.5 py-2 sm:py-1.5 rounded-xl min-w-0">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+          <select id="global-prefix-select" aria-label="Filter by center prefix (EMA / J / BN)" class="w-full bg-transparent text-slate-100 text-xs font-bold focus:outline-none cursor-pointer truncate sm:max-w-[130px]"></select>
+        </div>
+
         <div class="flex items-center justify-center gap-1.5 bg-slate-800/90 border border-slate-700/80 px-2.5 py-2 sm:py-1.5 rounded-xl">
           <i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
           <select id="global-year-select" aria-label="Active year" class="bg-transparent text-slate-100 text-xs font-bold focus:outline-none cursor-pointer">
@@ -404,6 +409,9 @@
       </button>
       <button type="button" data-tab="tab-chempulse" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[115px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
         <i data-lucide="activity" class="w-4 h-4"></i> <span>ChemPulse</span>
+      </button>
+      <button type="button" data-tab="tab-exams" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[105px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
+        <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> <span>Exams</span>
       </button>
       <button type="button" data-tab="tab-warnings" data-roles="instructor,teacher" class="nav-tab-btn flex-1 min-w-[110px] py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-slate-400 hover:text-slate-200 hover:bg-slate-800">
         <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400"></i> <span>Warnings</span>
@@ -1362,8 +1370,12 @@
             <p class="text-[11px] text-slate-400">Create MCQ papers by series, type marks straight down your sorted roster (press <strong>Enter</strong> for next student), and students see their private progress &amp; series rank on <code>student-portal.html</code>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-950 border border-slate-800 p-1 rounded-xl">
+              <button type="button" data-cp-view="entry" class="cp-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">Enter Marks</button>
+              <button type="button" data-cp-view="ranked" class="cp-view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Ranked View</button>
+            </div>
             <button type="button" id="btn-export-chempulse-csv" class="min-h-[38px] bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Marks CSV
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
             </button>
           </div>
         </div>
@@ -1423,11 +1435,41 @@
         </div>
       </div>
 
-      <!-- Fast MCQ Entry List -->
+      <!-- Export Poster / Printable PDF Range Bar (ChemPulse) -->
+      <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-slate-400">Rank Export:</span>
+          <select id="cp-export-scope" class="min-h-[34px] bg-slate-950 border border-slate-700 text-white rounded-lg px-2.5 py-1 text-xs font-bold focus:outline-none">
+            <option value="active">Active Paper</option>
+            <option value="series">Overall Series</option>
+          </select>
+          <div class="flex items-center gap-1.5 text-xs text-slate-300 font-semibold">
+            <span>Ranks</span>
+            <input type="number" id="cp-range-from" min="1" value="1" class="w-14 min-h-[34px] bg-slate-950 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-1.5 py-1" />
+            <span>to</span>
+            <input type="number" id="cp-range-to" min="1" value="20" class="w-14 min-h-[34px] bg-slate-950 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-1.5 py-1" />
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-cp-preset="10" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">Top 10</button>
+            <button type="button" data-cp-preset="20" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">Top 20</button>
+            <button type="button" data-cp-preset="all" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">All</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-cp-export-png" class="min-h-[36px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i> Shareable PNG Poster
+          </button>
+          <button type="button" id="btn-cp-export-pdf" class="min-h-[36px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Printable PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Fast MCQ Entry / Ranked List -->
       <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <input type="text" id="cp-search-input" placeholder="Search student name or index (e.g. J2028001)..." class="sm:max-w-xs w-full min-h-[38px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <span class="text-[11px] text-slate-400">Type MCQ mark &amp; press <strong>Enter</strong> to jump to the next student (auto-saves).</span>
+          <span id="cp-mode-hint" class="text-[11px] text-slate-400">Type MCQ mark &amp; press <strong>Enter</strong> to jump to the next student (auto-saves).</span>
         </div>
         <div id="cp-marks-list" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
       </div>
@@ -1452,6 +1494,148 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30" id="cp-weak-count">0 students</span>
           </div>
           <div id="cp-weak-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB: EXAMS — SERIES, MARKS, RANKS & POSTER / PDF EXPORTS  -->
+    <!-- ========================================================= -->
+    <section id="tab-exams" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Exams — Series, Marks &amp; Rankings
+            </h2>
+            <p class="text-[11px] text-slate-400">Create exam series &amp; exams (Term Tests, Unit Tests, Full Papers), type marks down the roster, view full rankings, and export Top 20 or custom rank ranges as a <strong>Shareable PNG Poster</strong> or <strong>Printable PDF</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-slate-950 border border-slate-800 p-1 rounded-xl">
+              <button type="button" data-exam-view="entry" class="exam-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Enter Marks (A–Z)</button>
+              <button type="button" data-exam-view="ranked" class="exam-view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Ranked Results</button>
+            </div>
+            <button type="button" id="btn-export-exams-csv" class="min-h-[38px] bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+            </button>
+          </div>
+        </div>
+
+        <form id="exam-create-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-800">
+          <input type="text" id="exam-series-input" list="exam-series-datalist" required placeholder="Exam Series (e.g. 2028 Term Tests)" class="sm:col-span-3 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <datalist id="exam-series-datalist"></datalist>
+          <input type="text" id="exam-title-input" required placeholder="Exam Name (e.g. Term 01 — Full Paper)" class="sm:col-span-3 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <select id="exam-batch-select" aria-label="Exam batch" class="sm:col-span-2 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          <input type="number" id="exam-max-input" required min="1" max="1000" step="any" value="100" title="Max Exam Marks" placeholder="Max (100)" class="sm:col-span-1 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-2.5 py-2 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <input type="date" id="exam-date-input" required class="sm:col-span-2 min-h-[40px] bg-slate-950 border border-slate-700 text-white rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="sm:col-span-1 min-h-[40px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+          </button>
+        </form>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <label for="exam-active-select" class="text-[11px] font-bold text-slate-400 shrink-0">Active Exam:</label>
+            <select id="exam-active-select" class="flex-1 min-w-0 min-h-[38px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+          </div>
+          <button type="button" id="btn-exam-delete" class="min-h-[38px] bg-slate-800 hover:bg-rose-600/20 border border-slate-700 text-rose-400 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-slate-400 uppercase">Graded</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-white" id="exam-kpi-graded">0</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="exam-kpi-total">of 0</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-sky-400 uppercase">Class Average</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-sky-400" id="exam-kpi-avg">—</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="exam-kpi-avg-raw">0 / 100</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-emerald-400 uppercase">Highest Score</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-emerald-400" id="exam-kpi-high">—</span>
+            <span class="text-[11px] font-semibold text-slate-400 truncate max-w-[110px]" id="exam-kpi-high-stu">—</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl">
+          <p class="text-[10px] font-bold text-amber-400 uppercase">A Grades (75%+)</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-black text-amber-400" id="exam-kpi-agrades">0</span>
+            <span class="text-[11px] font-semibold text-slate-400" id="exam-kpi-passrate">0% Pass</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Poster & Printable PDF Range Bar -->
+      <div class="bg-slate-900 border border-amber-500/30 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-amber-300">Rank &amp; Export Range:</span>
+          <select id="exam-export-scope" class="min-h-[34px] bg-slate-950 border border-slate-700 text-white rounded-lg px-2.5 py-1 text-xs font-bold focus:outline-none">
+            <option value="active">Active Exam Rank</option>
+            <option value="series">Overall Series Rank</option>
+          </select>
+          <div class="flex items-center gap-1.5 text-xs text-slate-300 font-semibold">
+            <span>From #</span>
+            <input type="number" id="exam-range-from" min="1" value="1" class="w-14 min-h-[34px] bg-slate-950 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-1.5 py-1" />
+            <span>to #</span>
+            <input type="number" id="exam-range-to" min="1" value="20" class="w-14 min-h-[34px] bg-slate-950 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-1.5 py-1" />
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-exam-preset="10" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">Top 10</button>
+            <button type="button" data-exam-preset="20" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[10px] font-bold border border-amber-500/30">Top 20</button>
+            <button type="button" data-exam-preset="50" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">Top 50</button>
+            <button type="button" data-exam-preset="all" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold">All</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-exam-export-png" class="min-h-[36px] bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="image" class="w-3.5 h-3.5"></i> Shareable PNG Poster
+          </button>
+          <button type="button" id="btn-exam-export-pdf" class="min-h-[36px] bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Printable PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Entry List / Ranked Results Table -->
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input type="text" id="exam-search-input" placeholder="Search student name or index (e.g. J2028001)..." class="sm:max-w-xs w-full min-h-[38px] bg-slate-950 border border-slate-700 text-white rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <span id="exam-mode-hint" class="text-[11px] text-slate-400">Type exam mark (decimals allowed) &amp; press <strong>Enter</strong> for next student (auto-saves).</span>
+        </div>
+        <div id="exam-marks-list" class="space-y-1.5 max-h-[540px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Series Leaderboard & Below-50% Watchlist -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-emerald-500/30 p-4 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Series Top 20 Leaderboard
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" id="exam-series-badge">—</span>
+          </div>
+          <div id="exam-leaderboard-list" class="space-y-1.5 max-h-[320px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-rose-500/30 p-4 rounded-2xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2">
+              <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i> Needs Support (&lt; 50% on Active Exam)
+            </h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30" id="exam-weak-count">0 students</span>
+          </div>
+          <div id="exam-weak-list" class="space-y-1.5 max-h-[320px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -1622,6 +1806,10 @@
       <button type="button" data-more-tab="tab-chempulse" data-roles="instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
         <i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i>
         <span>ChemPulse MCQ Marks &amp; Ranks</span>
+      </button>
+      <button type="button" data-more-tab="tab-exams" data-roles="instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
+        <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+        <span>Exams — Marks, Ranks &amp; Posters</span>
       </button>
       <button type="button" data-more-tab="tab-students" data-roles="manager,instructor,teacher" class="w-full min-h-[48px] bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 flex items-center gap-3 text-left text-xs font-bold text-white">
         <i data-lucide="users" class="w-4 h-4 text-violet-400"></i>
@@ -1901,6 +2089,7 @@ function getOrCreateSheet(ss, name, headers) {
 const PAY_HEADERS = ['Key', 'StudentID', 'YearMonth', 'Amount_LKR', 'Method', 'Date', 'Receipt', 'Notes', 'ManagerPaid', 'ManagerDate', 'InstructorPaid', 'InstructorDate'];
 const HW_HEADERS = ['Key', 'HomeworkID', 'ClassID', 'Title', 'Date', 'StudentID', 'Status'];
 const CP_HEADERS = ['Key', 'PaperID', 'Series', 'Title', 'ClassID', 'Date', 'MaxMarks', 'StudentID', 'Marks'];
+const EXAM_HEADERS = ['Key', 'ExamID', 'Series', 'Title', 'ClassID', 'Date', 'MaxMarks', 'StudentID', 'Marks'];
 const AUTH_HEADERS = ['StudentID', 'PinHash', 'UpdatedAt'];
 
 function doGet(e) {
@@ -1916,6 +2105,7 @@ function doGet(e) {
   const attSh = getOrCreateSheet(ss, 'Attendance', ['Key', 'StudentID', 'Date', 'Status']);
   const hwSh = getOrCreateSheet(ss, 'Homework', HW_HEADERS);
   const cpSh = getOrCreateSheet(ss, 'ChemPulse', CP_HEADERS);
+  const examSh = getOrCreateSheet(ss, 'Exams', EXAM_HEADERS);
   const logsSh = getOrCreateSheet(ss, 'Logs', ['LogID', 'Date', 'Time', 'Type', 'Message']);
 
   const settings = {};
@@ -1990,6 +2180,20 @@ function doGet(e) {
   });
   const chempulse = Object.keys(cpMap).map(k => cpMap[k]);
 
+  const examMap = {};
+  examSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const eid = r[1];
+    if (!eid) return;
+    if (!examMap[eid]) {
+      examMap[eid] = { id: eid, series: r[2] || 'Term Tests', title: r[3] || 'Exam', classId: r[4] || '', date: r[5] || '', maxMarks: Number(r[6]) || 100, marks: {} };
+    }
+    if (r[7] && r[7] !== '__META__' && r[8] !== '') {
+      const val = Number(r[8]);
+      if (!isNaN(val)) examMap[eid].marks[r[7]] = val;
+    }
+  });
+  const exams = Object.keys(examMap).map(k => examMap[k]);
+
   const logs = logsSh.getDataRange().getDisplayValues().slice(1)
     .filter(r => r[0])
     .map(r => ({ id: r[0], date: r[1], ts: r[2], type: r[3], text: r[4] }))
@@ -2008,6 +2212,7 @@ function doGet(e) {
       students: students,
       homeworks: homeworks,
       chempulse: chempulse,
+      exams: exams,
       logs: logs
     }
   });
@@ -2051,7 +2256,7 @@ function normPhone9_(p) {
   return d.length >= 9 ? d.slice(-9) : d;
 }
 
-const CP_CACHE_KEY = 'chempulse_read_snapshot_v1';
+const CP_CACHE_KEY = 'chempulse_read_snapshot_v2';
 
 function clearChemPulseCache_() {
   try { CacheService.getScriptCache().remove(CP_CACHE_KEY); } catch (e) {}
@@ -2132,6 +2337,20 @@ function getChemPulseReadSnapshot_(ss) {
     }
   });
 
+  const examSh = getOrCreateSheet(ss, 'Exams', EXAM_HEADERS);
+  const examMap = {};
+  examSh.getDataRange().getDisplayValues().slice(1).forEach(r => {
+    const eid = r[1];
+    if (!eid) return;
+    if (!examMap[eid]) {
+      examMap[eid] = { id: eid, series: r[2] || 'Term Tests', title: r[3] || 'Exam', classId: r[4] || '', date: r[5] || '', maxMarks: Number(r[6]) || 100, marks: {} };
+    }
+    if (r[7] && r[7] !== '__META__' && r[8] !== '') {
+      const val = Number(r[8]);
+      if (!isNaN(val)) examMap[eid].marks[r[7]] = val;
+    }
+  });
+
   const snap = {
     brandName: settings.brandName || 'Chemistry Online Guru',
     brandLogo: settings.brandLogo || '',
@@ -2140,7 +2359,8 @@ function getChemPulseReadSnapshot_(ss) {
     dec2026Paid: dec2026Paid,
     confirmedPayments: confirmedPayments,
     auth: auth,
-    papers: Object.keys(cpMap).map(k => cpMap[k]).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
+    papers: Object.keys(cpMap).map(k => cpMap[k]).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))),
+    exams: Object.keys(examMap).map(k => examMap[k]).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')))
   };
   try {
     const json = JSON.stringify(snap);
@@ -2149,20 +2369,16 @@ function getChemPulseReadSnapshot_(ss) {
   return snap;
 }
 
-function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
+function computeAssessmentBlock_(rawList, snap, stu) {
   const sid = stu.id;
   const sClassIds = stu.classIds || [];
-  const batchNames = sClassIds.map(c => snap.clsMap[c] || c);
+  const items = (rawList || []).filter(p => (p.marks && p.marks[sid] != null) || (sClassIds.indexOf(p.classId) !== -1));
 
-  const papers = (snap.papers || []).filter(p => {
-    return (p.marks && p.marks[sid] != null) || (sClassIds.indexOf(p.classId) !== -1);
-  });
-
-  const studentPapers = [];
-  const examLeaderboards = [];
+  const studentItems = [];
+  const leaderboards = [];
   const seriesBuckets = {};
 
-  papers.forEach(p => {
+  items.forEach(p => {
     const allIds = Object.keys(p.marks || {});
     const allScores = allIds.map(id => Number(p.marks[id])).filter(v => !isNaN(v));
     const avgRaw = allScores.length ? (allScores.reduce((a, b) => a + b, 0) / allScores.length) : 0;
@@ -2177,7 +2393,6 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
       seriesBuckets[p.series].counts[id] = (seriesBuckets[p.series].counts[id] || 0) + 1;
     });
 
-    // Build Top 20 leaderboard for this exam (safe public fields only: rank, index, name, marks, pct, grade)
     const rankedAll = allIds
       .map(id => {
         const sc = Number(p.marks[id]);
@@ -2204,7 +2419,7 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
       const rnk = (i > 0 && rankedAll[i - 1].marks === item.marks) ? top20[i - 1].rank : (i + 1);
       top20.push(Object.assign({ rank: rnk }, item));
     }
-    examLeaderboards.push({
+    leaderboards.push({
       id: p.id, series: p.series, title: p.title, date: p.date,
       maxMarks: p.maxMarks, totalSat: rankedAll.length,
       classAvgPct: avgPct, top20: top20
@@ -2215,7 +2430,7 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
       const myPct = p.maxMarks > 0 ? Math.round((myScore / p.maxMarks) * 1000) / 10 : 0;
       const higherCount = allScores.filter(v => v > myScore).length;
       const grade = myPct >= 75 ? 'A' : myPct >= 65 ? 'B' : myPct >= 55 ? 'C' : myPct >= 35 ? 'S' : 'W';
-      studentPapers.push({
+      studentItems.push({
         id: p.id, series: p.series, title: p.title, date: p.date,
         marks: myScore, maxMarks: p.maxMarks, pct: myPct, grade: grade,
         rank: higherCount + 1, totalSat: allScores.length,
@@ -2244,6 +2459,16 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
     }
   });
 
+  return { items: studentItems, leaderboards: leaderboards, seriesStats: seriesStats };
+}
+
+function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
+  const sid = stu.id;
+  const sClassIds = stu.classIds || [];
+  const batchNames = sClassIds.map(c => snap.clsMap[c] || c);
+  const cpBlock = computeAssessmentBlock_(snap.papers || [], snap, stu);
+  const exBlock = computeAssessmentBlock_(snap.exams || [], snap, stu);
+
   return {
     brandName: snap.brandName || 'Chemistry Online Guru',
     brandLogo: snap.brandLogo || '',
@@ -2255,9 +2480,12 @@ function buildStudentChemPulsePayloadFromSnap_(snap, stu) {
       batches: batchNames,
       dec2026Paid: Boolean(snap.dec2026Paid && snap.dec2026Paid[sid.toUpperCase()])
     },
-    papers: studentPapers,
-    examLeaderboards: examLeaderboards,
-    seriesStats: seriesStats,
+    papers: cpBlock.items,
+    examLeaderboards: cpBlock.leaderboards,
+    seriesStats: cpBlock.seriesStats,
+    generalExams: exBlock.items,
+    generalExamLeaderboards: exBlock.leaderboards,
+    generalExamSeriesStats: exBlock.seriesStats,
     confirmedPayments: (snap.confirmedPayments && snap.confirmedPayments[sid.toUpperCase()]) ? snap.confirmedPayments[sid.toUpperCase()].slice().reverse() : []
   };
 }
@@ -2337,7 +2565,7 @@ function doPost(e) {
     if (!role) return jsonOut({ ok: false, error: 'Invalid PIN' });
 
     // Server-side permission enforcement
-    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework', 'upsertChemPulsePaper', 'deleteChemPulsePaper', 'saveChemPulseMark', 'resetStudentPin', 'setStudentPinByStaff'].indexOf(action) !== -1) {
+    if (role === 'manager' && ['deleteStudent', 'upsertClass', 'deleteClass', 'clearLogs', 'pushAll', 'saveSettings', 'upsertHomework', 'deleteHomework', 'markHomework', 'markBatchHomework', 'upsertChemPulsePaper', 'deleteChemPulsePaper', 'saveChemPulseMark', 'upsertExam', 'deleteExam', 'saveExamMark', 'resetStudentPin', 'setStudentPinByStaff'].indexOf(action) !== -1) {
       return jsonOut({ ok: false, error: 'Not allowed for Manager role' });
     }
     if (role === 'instructor' && ['clearLogs', 'pushAll'].indexOf(action) !== -1) {
@@ -2510,6 +2738,27 @@ function doPost(e) {
         upsertByKey(sh, key, [key, body.paperId, body.series || 'ChemPulse Series 01', body.title || 'Paper', body.classId || '', "'" + (body.date || ''), Number(body.maxMarks || 50), body.studentId, Number(body.marks)]);
       }
       appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'upsertExam') {
+      clearChemPulseCache_();
+      const sh = getOrCreateSheet(ss, 'Exams', EXAM_HEADERS);
+      const ex = body.exam || {};
+      upsertByKey(sh, ex.id + '|__META__', [ex.id + '|__META__', ex.id, ex.series || 'Term Tests', ex.title || 'Exam', ex.classId || '', "'" + (ex.date || ''), Number(ex.maxMarks || 100), '__META__', '']);
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'deleteExam') {
+      clearChemPulseCache_();
+      const sh = getOrCreateSheet(ss, 'Exams', EXAM_HEADERS);
+      deleteByKey(sh, body.examId, 1);
+      appendLog(ss, 'attendance', body.logText);
+    } else if (action === 'saveExamMark') {
+      clearChemPulseCache_();
+      const sh = getOrCreateSheet(ss, 'Exams', EXAM_HEADERS);
+      const key = body.examId + '|' + body.studentId;
+      if (body.marks === '' || body.marks === null || typeof body.marks === 'undefined') {
+        deleteByKey(sh, key, 0);
+      } else {
+        upsertByKey(sh, key, [key, body.examId, body.series || 'Term Tests', body.title || 'Exam', body.classId || '', "'" + (body.date || ''), Number(body.maxMarks || 100), body.studentId, Number(body.marks)]);
+      }
+      appendLog(ss, 'attendance', body.logText);
     } else if (action === 'resetStudentPin') {
       const authSh = getOrCreateSheet(ss, 'StudentAuth', AUTH_HEADERS);
       const targetId = String(body.studentId || '').trim().toUpperCase();
@@ -2578,6 +2827,14 @@ function doPost(e) {
         });
       });
       resetTab('ChemPulse', CP_HEADERS, cpRows);
+      const exRows = [];
+      (d.exams || []).forEach(ex => {
+        exRows.push([ex.id + '|__META__', ex.id, ex.series || 'Term Tests', ex.title || 'Exam', ex.classId || '', "'" + (ex.date || ''), Number(ex.maxMarks || 100), '__META__', '']);
+        Object.keys(ex.marks || {}).forEach(sid => {
+          if (ex.marks[sid] !== '' && ex.marks[sid] != null) exRows.push([ex.id + '|' + sid, ex.id, ex.series || 'Term Tests', ex.title || 'Exam', ex.classId || '', "'" + (ex.date || ''), Number(ex.maxMarks || 100), sid, Number(ex.marks[sid])]);
+        });
+      });
+      resetTab('Exams', EXAM_HEADERS, exRows);
       resetTab('Logs', ['LogID', 'Date', 'Time', 'Type', 'Message'], (d.logs || []).slice().reverse().map(l => [l.id, "'" + l.date, l.ts, l.type, l.text]));
     }
     return jsonOut({ ok: true, role: role });
@@ -2638,6 +2895,7 @@ function doPost(e) {
         brandName: 'Chemistry Online Guru',
         brandLogo: '',
         activeClassId: 'ALL',
+        activePrefix: 'ALL',
         activeYear: y,
         activeMonth: m,
         waReminderTemplate: WA_PRESETS.en.reminder,
@@ -2673,6 +2931,7 @@ function doPost(e) {
           { id: 'cp_sample_1', series: 'ChemPulse Series 01', title: 'Paper 01 — Atomic Structure', classId: 'cls_2028_chem', date: d1, maxMarks: 50, marks: { 'J2028001': 42, 'J2028002': 36, 'J2028003': 31, 'J2028004': 22 } },
           { id: 'cp_sample_2', series: 'ChemPulse Series 01', title: 'Paper 02 — Chemical Bonding', classId: 'cls_2028_chem', date: today, maxMarks: 50, marks: { 'J2028001': 45, 'J2028002': 39, 'J2028003': 34 } }
         ],
+        exams: [],
         homeworks: [
           {
             id: 'hw_sample_1', classId: 'cls_2028_chem', title: 'Unit 02 Stoichiometry Tute #01', date: d1,
@@ -2797,9 +3056,25 @@ function doPost(e) {
       if (student.feeTier === 'half') return Math.round(cls.fee / 2);
       return cls.fee;
     }
+    function getStudentPrefix(student) {
+      const id = String((student && student.id) || '').trim().toUpperCase();
+      const m = id.match(/^[A-Z]+/);
+      return m ? m[0] : '';
+    }
+    function studentMatchesPrefix(student, prefix = null) {
+      const target = String((prefix != null ? prefix : appData.activePrefix) || 'ALL').toUpperCase();
+      if (!target || target === 'ALL') return true;
+      return getStudentPrefix(student) === target;
+    }
+    function getActivePrefixBadgeText() {
+      const p = String(appData.activePrefix || 'ALL').toUpperCase();
+      return (p && p !== 'ALL') ? ` • ${p} Only` : '';
+    }
     function getFilteredStudents() {
-      if (!appData.activeClassId || appData.activeClassId === 'ALL') return appData.students;
-      return appData.students.filter(s => studentInClass(s, appData.activeClassId));
+      return appData.students.filter(s => {
+        const matchCls = (!appData.activeClassId || appData.activeClassId === 'ALL') ? true : studentInClass(s, appData.activeClassId);
+        return matchCls && studentMatchesPrefix(s);
+      });
     }
     function roleLabel(role = currentRole) {
       return role === 'teacher' ? 'Teacher' : role === 'instructor' ? 'Instructor' : 'Manager';
@@ -3256,6 +3531,7 @@ function doPost(e) {
         if (Array.isArray(d.students)) appData.students = d.students;
         if (Array.isArray(d.homeworks)) appData.homeworks = d.homeworks;
         if (Array.isArray(d.chempulse)) appData.chempulse = d.chempulse;
+        if (Array.isArray(d.exams)) appData.exams = d.exams;
         if (Array.isArray(d.logs)) appData.logs = d.logs;
 
         saveData();
@@ -3408,6 +3684,33 @@ function doPost(e) {
       classSel.value = appData.activeClassId;
       renderExtraBatchCheckboxes();
 
+      const prefixSel = document.getElementById('global-prefix-select');
+      if (prefixSel) {
+        const basePrefixes = ['EMA', 'J', 'BN'];
+        const foundSet = new Set(basePrefixes);
+        (appData.students || []).forEach(s => {
+          const pf = getStudentPrefix(s);
+          if (pf) foundSet.add(pf);
+        });
+        const allPrefixes = [...foundSet];
+        const clsScope = (appData.activeClassId && appData.activeClassId !== 'ALL')
+          ? appData.students.filter(s => studentInClass(s, appData.activeClassId))
+          : appData.students;
+        prefixSel.innerHTML = `<option value="ALL" class="bg-slate-900">All (EMA / J / BN)</option>`;
+        allPrefixes.forEach(pf => {
+          const cnt = clsScope.filter(s => getStudentPrefix(s) === pf).length;
+          const o = document.createElement('option');
+          o.value = pf;
+          o.className = 'bg-slate-900';
+          o.textContent = `${pf} (${cnt})`;
+          prefixSel.appendChild(o);
+        });
+        if (!appData.activePrefix || (appData.activePrefix !== 'ALL' && !allPrefixes.includes(appData.activePrefix))) {
+          appData.activePrefix = 'ALL';
+        }
+        prefixSel.value = appData.activePrefix;
+      }
+
       const yearSel = document.getElementById('global-year-select');
       if (![...yearSel.options].some(o => o.value === appData.activeYear)) {
         const yOpt = document.createElement('option'); yOpt.value = appData.activeYear; yOpt.className = 'bg-slate-900'; yOpt.textContent = appData.activeYear;
@@ -3458,7 +3761,7 @@ function doPost(e) {
       });
 
       const moreBtn = document.getElementById('btn-mobile-more');
-      const isMoreActive = ['tab-homework', 'tab-chempulse', 'tab-students', 'tab-print', 'tab-remind', 'tab-settings'].includes(tabId);
+      const isMoreActive = ['tab-homework', 'tab-chempulse', 'tab-exams', 'tab-students', 'tab-print', 'tab-remind', 'tab-settings'].includes(tabId);
       moreBtn.className = isMoreActive
         ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-indigo-400 bg-indigo-500/15'
         : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-400';
@@ -3511,6 +3814,7 @@ function doPost(e) {
       if (activeTabId === 'tab-attendance') renderAttendanceSheet();
       if (activeTabId === 'tab-homework') renderHomeworkTab();
       if (activeTabId === 'tab-chempulse') renderChemPulseTab();
+      if (activeTabId === 'tab-exams') renderExamsTab();
       if (activeTabId === 'tab-warnings') renderWarningsTab();
       if (activeTabId === 'tab-dashboard') renderDashboard();
       if (activeTabId === 'tab-students') renderStudentDirectory();
@@ -4307,7 +4611,7 @@ function doPost(e) {
 
       const activeHw = getActiveHomeworkForBatch();
       const students = activeHw
-        ? appData.students.filter(s => studentInClass(s, activeHw.classId))
+        ? appData.students.filter(s => studentInClass(s, activeHw.classId) && studentMatchesPrefix(s))
         : getFilteredStudents();
 
       let gCnt = 0, bCnt = 0, rCnt = 0, pCnt = 0;
@@ -4408,7 +4712,7 @@ function doPost(e) {
         }
       }
 
-      const scopeStudents = activeHw ? appData.students.filter(s => studentInClass(s, activeHw.classId)) : getFilteredStudents();
+      const scopeStudents = activeHw ? appData.students.filter(s => studentInClass(s, activeHw.classId) && studentMatchesPrefix(s)) : getFilteredStudents();
       const scopeHws = activeHw ? getBatchHomeworks(activeHw.classId) : hws;
       const redWatch = [];
       const allGreen = [];
@@ -4476,6 +4780,7 @@ function doPost(e) {
     /* CHEMPULSE MCQ MARKS MODULE (INSTRUCTOR & TEACHER ONLY)    */
     /* ========================================================= */
     let activeChemPulseId = '';
+    let cpViewMode = 'entry'; // 'entry' | 'ranked'
 
     function ensureChemPulseArray() {
       if (!Array.isArray(appData.chempulse)) appData.chempulse = [];
@@ -4585,7 +4890,7 @@ function doPost(e) {
       }
 
       const activeP = getActiveChemPulsePaper();
-      const students = (activeP ? appData.students.filter(s => studentInClass(s, activeP.classId)) : getFilteredStudents())
+      const students = (activeP ? appData.students.filter(s => studentInClass(s, activeP.classId) && studentMatchesPrefix(s)) : getFilteredStudents())
         .slice()
         .sort((a, b) => String(a.id).localeCompare(String(b.id)));
 
@@ -4616,12 +4921,30 @@ function doPost(e) {
       document.getElementById('cp-kpi-agrades').textContent = aCount;
       document.getElementById('cp-kpi-passrate').textContent = scores.length ? `${Math.round((passCount / scores.length) * 100)}% Pass` : '0% Pass';
 
+      document.querySelectorAll('.cp-view-btn').forEach(b => {
+        const act = b.dataset.cpView === cpViewMode;
+        b.className = act ? 'cp-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'cp-view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      const cpHint = document.getElementById('cp-mode-hint');
+      if (cpHint) {
+        cpHint.innerHTML = cpViewMode === 'ranked'
+          ? 'Sorted by <strong>Rank (1st → Last)</strong> based on the selected Rank Export scope above.'
+          : 'Type MCQ mark &amp; press <strong>Enter</strong> to jump to the next student (auto-saves).';
+      }
+
       const q = (document.getElementById('cp-search-input').value || '').toLowerCase().trim();
       const filtered = q ? students.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) : students;
 
       const listEl = document.getElementById('cp-marks-list');
       if (!activeP) {
         listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Create a ChemPulse MCQ paper above to start entering marks.</p>';
+      } else if (cpViewMode === 'ranked') {
+        const scope = (document.getElementById('cp-export-scope') && document.getElementById('cp-export-scope').value) || 'active';
+        const ranked = buildRankedAssessmentRows(allPapers, activeP, scope, students);
+        const fRanked = q ? ranked.filter(r => r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) : ranked;
+        listEl.innerHTML = fRanked.length === 0
+          ? '<p class="text-xs text-slate-500 text-center py-8">No graded students to rank yet.</p>'
+          : fRanked.map(r => renderRankedRowHtml(r, scope === 'series')).join('');
       } else if (filtered.length === 0) {
         listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No students match your search.</p>';
       } else {
@@ -4733,6 +5056,662 @@ function doPost(e) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('ChemPulse CSV exported!', 'success');
+    }
+
+    /* ========================================================= */
+    /* SHARED RANKING, PNG POSTER & PRINTABLE PDF EXPORT ENGINE  */
+    /* ========================================================= */
+    function formatMarkNum(v) {
+      const n = Number(v);
+      if (isNaN(n)) return '0';
+      return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+    }
+
+    function buildRankedAssessmentRows(allItems, activeItem, scope, batchStudents) {
+      if (!activeItem) return [];
+      const stuMap = {};
+      (batchStudents || []).forEach(s => { stuMap[s.id] = s; });
+      const rows = [];
+
+      if (scope === 'series') {
+        const seriesItems = (allItems || []).filter(p => p.series === activeItem.series && p.classId === activeItem.classId);
+        (batchStudents || []).forEach(s => {
+          let tot = 0, totMax = 0, cnt = 0;
+          seriesItems.forEach(p => {
+            if (p.marks && p.marks[s.id] != null && p.marks[s.id] !== '') {
+              const v = Number(p.marks[s.id]);
+              if (!isNaN(v)) {
+                tot += v;
+                totMax += Number(p.maxMarks || 100);
+                cnt++;
+              }
+            }
+          });
+          if (cnt > 0 && totMax > 0) {
+            const pct = Math.round((tot / totMax) * 1000) / 10;
+            const g = getChemPulseGrade(pct);
+            rows.push({
+              id: s.id, name: s.name, marks: Math.round(tot * 100) / 100,
+              maxMarks: Math.round(totMax * 100) / 100, pct, grade: g.g, gradeCls: g.cls,
+              papersCount: cnt, sortVal: pct
+            });
+          }
+        });
+      } else {
+        const maxM = Number(activeItem.maxMarks || 100);
+        Object.keys(activeItem.marks || {}).forEach(sid => {
+          const raw = activeItem.marks[sid];
+          if (raw === '' || raw == null) return;
+          const val = Number(raw);
+          if (isNaN(val)) return;
+          const sObj = stuMap[sid] || appData.students.find(x => x.id === sid);
+          if (!studentMatchesPrefix(sObj || { id: sid })) return;
+          const pct = maxM > 0 ? Math.round((val / maxM) * 1000) / 10 : 0;
+          const g = getChemPulseGrade(pct);
+          rows.push({
+            id: sid, name: sObj ? sObj.name : sid, marks: val, maxMarks: maxM,
+            pct, grade: g.g, gradeCls: g.cls, papersCount: 1, sortVal: val
+          });
+        });
+      }
+
+      rows.sort((a, b) => (b.sortVal - a.sortVal) || String(a.id).localeCompare(String(b.id)));
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].rank = (i > 0 && rows[i - 1].sortVal === rows[i].sortVal) ? rows[i - 1].rank : (i + 1);
+      }
+      return rows;
+    }
+
+    function renderRankedRowHtml(r, isSeries) {
+      const medalCls = r.rank === 1 ? 'bg-amber-400 text-slate-950'
+        : r.rank === 2 ? 'bg-slate-300 text-slate-950'
+        : r.rank === 3 ? 'bg-amber-700 text-white'
+        : 'bg-slate-800 text-slate-300';
+      return `
+        <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-8 h-8 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${medalCls}">#${r.rank}</span>
+            <div class="min-w-0">
+              <button type="button" data-open-student-desk="${escapeHtml(r.id)}" class="font-bold text-xs text-white hover:text-amber-300 truncate block text-left">${escapeHtml(r.name)}</button>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.id)}${isSeries ? ` • ${r.papersCount} exam${r.papersCount === 1 ? '' : 's'}` : ''}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono font-extrabold text-xs text-white">${formatMarkNum(r.marks)} / ${formatMarkNum(r.maxMarks)}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${r.gradeCls}">${r.grade} (${r.pct}%)</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function sliceRankedRange(rows, fromRank, toRank) {
+      const f = Math.max(1, parseInt(fromRank, 10) || 1);
+      const t = Math.max(f, parseInt(toRank, 10) || 20);
+      return { from: f, to: Math.min(t, rows.length), slice: rows.slice(f - 1, t) };
+    }
+
+    function exportLeaderboardPosterPNG(opts) {
+      const { categoryLabel, seriesName, titleName, batchName, dateStr, isSeries, totalSat, classAvgPct, rows, fromRank, toRank } = opts;
+      if (!rows || rows.length === 0) { showToast('No graded students available to export.', 'warn'); return; }
+      const { from, to, slice } = sliceRankedRange(rows, fromRank, toRank);
+      if (slice.length === 0) { showToast(`No students found in range #${from} to #${to}.`, 'warn'); return; }
+
+      const useTwoCols = slice.length > 12;
+      const colRows = useTwoCols ? Math.ceil(slice.length / 2) : slice.length;
+      const W = 1200;
+      const headerH = 260;
+      const rowH = 54;
+      const footerH = 74;
+      const H = Math.max(640, headerH + (colRows * rowH) + 64 + footerH);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const drawPoster = (logoImg) => {
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#090d16');
+        bgGrad.addColorStop(0.5, '#111827');
+        bgGrad.addColorStop(1, '#0b1120');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(217, 179, 108, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(18, 18, W - 36, H - 36);
+
+        const topGrad = ctx.createLinearGradient(20, 20, W - 20, 20);
+        topGrad.addColorStop(0, '#d97706');
+        topGrad.addColorStop(0.5, '#fcd34d');
+        topGrad.addColorStop(1, '#d97706');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(20, 20, W - 40, 10);
+
+        let textLeft = 56;
+        if (logoImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(94, 96, 38, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(logoImg, 56, 58, 76, 76);
+          ctx.restore();
+          ctx.strokeStyle = '#fcd34d';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(94, 96, 38, 0, Math.PI * 2);
+          ctx.stroke();
+          textLeft = 152;
+        }
+
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '800 18px "Inter", system-ui, sans-serif';
+        ctx.fillText((appData.brandName || 'CHEMISTRY ONLINE GURU').toUpperCase(), textLeft, 80);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px "Inter", system-ui, sans-serif';
+        const mainHeading = isSeries ? `${seriesName} — Overall Rankings` : titleName;
+        ctx.fillText(mainHeading.length > 42 ? mainHeading.slice(0, 41) + '…' : mainHeading, textLeft, 122);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 17px "Inter", system-ui, sans-serif';
+        const subMeta = `${categoryLabel}  •  ${seriesName}  •  ${batchName}${dateStr ? '  •  ' + dateStr : ''}`;
+        ctx.fillText(subMeta.length > 82 ? subMeta.slice(0, 81) + '…' : subMeta, textLeft, 152);
+
+        const rangeTitle = (from === 1 && to === rows.length) ? `ALL ${rows.length} RANKED STUDENTS`
+          : (from === 1 ? `TOP ${to} LEADERBOARD` : `RANKED STUDENTS #${from} – #${to}`);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+        ctx.fillRect(56, 178, W - 112, 54);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(56, 178, W - 112, 54);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '900 20px "Inter", system-ui, sans-serif';
+        ctx.fillText(rangeTitle, 78, 212);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 17px "Inter", system-ui, sans-serif';
+        ctx.fillText(`Total Sat: ${totalSat}   |   Class Avg: ${classAvgPct}%`, W - 78, 212);
+        ctx.textAlign = 'left';
+
+        const startY = headerH + 8;
+        const colW = useTwoCols ? ((W - 112 - 24) / 2) : (W - 112);
+
+        slice.forEach((r, idx) => {
+          const col = useTwoCols ? (idx < colRows ? 0 : 1) : 0;
+          const rowInCol = useTwoCols ? (idx < colRows ? idx : idx - colRows) : idx;
+          const x = 56 + col * (colW + 24);
+          const y = startY + rowInCol * rowH;
+
+          const isTop3 = r.rank <= 3;
+          ctx.fillStyle = isTop3 ? 'rgba(245, 158, 11, 0.10)' : (rowInCol % 2 === 0 ? 'rgba(30, 41, 59, 0.72)' : 'rgba(15, 23, 42, 0.72)');
+          ctx.fillRect(x, y, colW, rowH - 8);
+          ctx.strokeStyle = isTop3 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(51, 65, 85, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, y, colW, rowH - 8);
+
+          const badgeBg = r.rank === 1 ? '#fbbf24' : r.rank === 2 ? '#cbd5e1' : r.rank === 3 ? '#c2410c' : '#334155';
+          const badgeFg = r.rank <= 2 ? '#0f172a' : '#f8fafc';
+          ctx.fillStyle = badgeBg;
+          ctx.fillRect(x + 8, y + 7, 46, rowH - 22);
+          ctx.fillStyle = badgeFg;
+          ctx.font = '900 16px "Inter", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${r.rank}`, x + 31, y + 29);
+          ctx.textAlign = 'left';
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 16px "Inter", system-ui, sans-serif';
+          const maxChars = useTwoCols ? 22 : 44;
+          const dispName = r.name.length > maxChars ? r.name.slice(0, maxChars - 1) + '…' : r.name;
+          ctx.fillText(dispName, x + 66, y + 23);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 12px monospace';
+          ctx.fillText(r.id, x + 66, y + 39);
+
+          const gradeBg = r.grade === 'A' ? '#059669' : r.grade === 'B' ? '#0284c7' : r.grade === 'C' ? '#d97706' : r.grade === 'S' ? '#475569' : '#e11d48';
+          ctx.fillStyle = gradeBg;
+          ctx.fillRect(x + colW - 44, y + 9, 34, rowH - 26);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 15px "Inter", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(r.grade, x + colW - 27, y + 29);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '800 16px monospace';
+          ctx.fillText(`${r.pct}%`, x + colW - 54, y + 23);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 12px monospace';
+          ctx.fillText(`${formatMarkNum(r.marks)}/${formatMarkNum(r.maxMarks)}`, x + colW - 54, y + 39);
+          ctx.textAlign = 'left';
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 14px "Inter", system-ui, sans-serif';
+        ctx.fillText(`Verified Results • ${appData.brandName || 'Chemistry Online Guru'}`, 56, H - 38);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Generated ${getTodayISO()}`, W - 56, H - 38);
+        ctx.textAlign = 'left';
+
+        const safeName = (isSeries ? seriesName : titleName).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+        const link = document.createElement('a');
+        link.download = `${safeName || 'Results'}_Ranks_${from}-${to}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast(`Downloaded PNG Poster (Ranks #${from}–#${to})`, 'success');
+      };
+
+      if (appData.brandLogo) {
+        const img = new Image();
+        img.onload = () => drawPoster(img);
+        img.onerror = () => drawPoster(null);
+        img.src = appData.brandLogo;
+      } else {
+        drawPoster(null);
+      }
+    }
+
+    function exportLeaderboardPrintablePDF(opts) {
+      const { categoryLabel, seriesName, titleName, batchName, dateStr, isSeries, totalSat, classAvgPct, rows, fromRank, toRank } = opts;
+      if (!rows || rows.length === 0) { showToast('No graded students available to print.', 'warn'); return; }
+      const { from, to, slice } = sliceRankedRange(rows, fromRank, toRank);
+      if (slice.length === 0) { showToast(`No students found in range #${from} to #${to}.`, 'warn'); return; }
+
+      const rangeTitle = (from === 1 && to === rows.length) ? `All ${rows.length} Ranked Students`
+        : (from === 1 ? `Top ${to} Ranked Students` : `Ranked Students #${from} to #${to}`);
+      const mainHeading = isSeries ? `${seriesName} — Overall Series Rankings` : titleName;
+
+      const trs = slice.map(r => `
+        <tr>
+          <td style="text-align:center;font-weight:800;">#${r.rank}</td>
+          <td style="font-family:monospace;font-weight:700;">${escapeHtml(r.id)}</td>
+          <td style="font-weight:600;">${escapeHtml(r.name)}</td>
+          <td style="text-align:right;font-family:monospace;font-weight:700;">${formatMarkNum(r.marks)} / ${formatMarkNum(r.maxMarks)}</td>
+          <td style="text-align:right;font-weight:700;">${r.pct}%</td>
+          <td style="text-align:center;font-weight:800;">${escapeHtml(r.grade)}</td>
+        </tr>
+      `).join('');
+
+      const win = window.open('', '_blank', 'width=920,height=1050');
+      if (!win) { showToast('Please allow pop-ups to open the Printable PDF view.', 'warn'); return; }
+      win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(mainHeading)} — ${escapeHtml(rangeTitle)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f172a; margin: 0; padding: 18px; background: #fff; }
+    .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #0f172a; padding-bottom: 12px; margin-bottom: 14px; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1.5px solid #cbd5e1; }
+    .kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #b45309; }
+    h1 { font-size: 20px; font-weight: 900; margin: 2px 0; }
+    .meta { font-size: 12px; color: #475569; font-weight: 600; }
+    .stats { display: flex; gap: 10px; margin-bottom: 14px; }
+    .stat-box { flex: 1; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; background: #f8fafc; }
+    .stat-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .stat-val { font-size: 15px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #0f172a; color: #fff; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr { page-break-inside: avoid; }
+    .footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 11px; color: #64748b; }
+    .no-print { margin-bottom: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+    .btn { background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    @media print { .no-print { display: none; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="header">
+    <div class="brand">
+      ${appData.brandLogo ? `<img src="${appData.brandLogo}" alt="Logo" />` : ''}
+      <div>
+        <div class="kicker">${escapeHtml(appData.brandName || 'Chemistry Online Guru')} • ${escapeHtml(categoryLabel)}</div>
+        <h1>${escapeHtml(mainHeading)}</h1>
+        <div class="meta">${escapeHtml(seriesName)} • ${escapeHtml(batchName)}${dateStr ? ' • ' + escapeHtml(dateStr) : ''}</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:13px;font-weight:900;color:#0f172a;">${escapeHtml(rangeTitle)}</div>
+      <div style="font-size:11px;color:#64748b;">Printed ${escapeHtml(getTodayISO())}</div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-box"><div class="stat-lbl">Showing Range</div><div class="stat-val">#${from} – #${to} (${slice.length})</div></div>
+    <div class="stat-box"><div class="stat-lbl">Total Sat</div><div class="stat-val">${totalSat}</div></div>
+    <div class="stat-box"><div class="stat-lbl">Class Average</div><div class="stat-val">${classAvgPct}%</div></div>
+    <div class="stat-box"><div class="stat-lbl">Top Score</div><div class="stat-val">${formatMarkNum(rows[0].marks)} / ${formatMarkNum(rows[0].maxMarks)} (${rows[0].pct}%)</div></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:65px;text-align:center;">Rank</th>
+        <th style="width:110px;">Index</th>
+        <th>Student Name</th>
+        <th style="width:120px;text-align:right;">Marks</th>
+        <th style="width:85px;text-align:right;">Score %</th>
+        <th style="width:70px;text-align:center;">Grade</th>
+      </tr>
+    </thead>
+    <tbody>${trs}</tbody>
+  </table>
+  <div class="footer">
+    <span>${escapeHtml(appData.brandName || 'Chemistry Online Guru')} — Official Exam Result Sheet</span>
+    <span>Range #${from}–#${to} of ${rows.length} graded students</span>
+  </div>
+  <script>window.onload = function() { setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    function triggerChemPulseExport(format) {
+      const allPapers = ensureChemPulseArray();
+      const activeP = getActiveChemPulsePaper();
+      if (!activeP) { showToast('Select a ChemPulse paper first.', 'warn'); return; }
+      const scope = (document.getElementById('cp-export-scope') && document.getElementById('cp-export-scope').value) || 'active';
+      const students = appData.students.filter(s => studentInClass(s, activeP.classId) && studentMatchesPrefix(s));
+      const ranked = buildRankedAssessmentRows(allPapers, activeP, scope, students);
+      const cls = getClassById(activeP.classId);
+      const avgPct = ranked.length ? Math.round((ranked.reduce((a, r) => a + r.pct, 0) / ranked.length) * 10) / 10 : 0;
+      const fromRank = document.getElementById('cp-range-from').value;
+      const toRank = document.getElementById('cp-range-to').value;
+      const opts = {
+        categoryLabel: 'CHEMPULSE MCQ',
+        seriesName: activeP.series,
+        titleName: activeP.title,
+        batchName: cls.name + getActivePrefixBadgeText(),
+        dateStr: activeP.date,
+        isSeries: scope === 'series',
+        totalSat: ranked.length,
+        classAvgPct: avgPct,
+        rows: ranked,
+        fromRank,
+        toRank
+      };
+      if (format === 'png') exportLeaderboardPosterPNG(opts);
+      else exportLeaderboardPrintablePDF(opts);
+    }
+
+    /* ========================================================= */
+    /* EXAMS MODULE (INSTRUCTOR & TEACHER ONLY)                  */
+    /* ========================================================= */
+    let activeExamId = '';
+    let examViewMode = 'entry'; // 'entry' | 'ranked'
+
+    function ensureExamsArray() {
+      if (!Array.isArray(appData.exams)) appData.exams = [];
+      return appData.exams;
+    }
+
+    function getBatchExams(classId = null) {
+      const target = classId || (appData.activeClassId !== 'ALL' ? appData.activeClassId : null);
+      const all = ensureExamsArray();
+      return target ? all.filter(ex => ex.classId === target) : all;
+    }
+
+    function getActiveExam() {
+      const list = getBatchExams();
+      if (list.length === 0) return null;
+      const found = list.find(ex => ex.id === activeExamId);
+      if (found) return found;
+      activeExamId = list[0].id;
+      return list[0];
+    }
+
+    function saveExamMarkValue(examId, studentId, rawVal) {
+      if (currentRole === 'manager') return;
+      const ex = ensureExamsArray().find(x => x.id === examId);
+      const student = appData.students.find(s => s.id === studentId);
+      if (!ex || !student) return;
+      if (!ex.marks) ex.marks = {};
+      const str = String(rawVal == null ? '' : rawVal).trim();
+      let cleanVal = '';
+      if (str !== '') {
+        const num = Number(str);
+        if (isNaN(num) || num < 0 || num > Number(ex.maxMarks || 100)) {
+          showToast(`Enter a mark between 0 and ${ex.maxMarks || 100}`, 'warn');
+          return;
+        }
+        cleanVal = Math.round(num * 100) / 100;
+        ex.marks[studentId] = cleanVal;
+      } else {
+        delete ex.marks[studentId];
+      }
+      const logText = cleanVal === ''
+        ? `[${roleLabel()}] Exam "${ex.title}": cleared mark for ${student.name}`
+        : `[${roleLabel()}] Exam "${ex.title}": ${student.name} scored ${cleanVal}/${ex.maxMarks}`;
+      addLog('attendance', logText);
+      saveData();
+      cloudPost({
+        action: 'saveExamMark',
+        examId: ex.id, series: ex.series, title: ex.title,
+        classId: ex.classId, date: ex.date, maxMarks: ex.maxMarks,
+        studentId, marks: cleanVal, logText
+      }, true);
+    }
+
+    function renderExamsTab() {
+      if (currentRole === 'manager') return;
+      const batchSel = document.getElementById('exam-batch-select');
+      if (batchSel) {
+        const prev = batchSel.value || (appData.activeClassId !== 'ALL' ? appData.activeClassId : (appData.classes[0] && appData.classes[0].id) || '');
+        batchSel.innerHTML = appData.classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prev && appData.classes.some(c => c.id === prev)) batchSel.value = prev;
+      }
+      const dateInp = document.getElementById('exam-date-input');
+      if (dateInp && !dateInp.value) dateInp.value = getTodayISO();
+
+      const allExams = ensureExamsArray();
+      const seriesList = [...new Set(allExams.map(ex => ex.series).filter(Boolean))];
+      const dl = document.getElementById('exam-series-datalist');
+      if (dl) dl.innerHTML = seriesList.map(ser => `<option value="${escapeHtml(ser)}"></option>`).join('');
+
+      const exams = getBatchExams();
+      const activeSel = document.getElementById('exam-active-select');
+      if (exams.length === 0) {
+        activeSel.innerHTML = '<option value="">No exams yet — create one above</option>';
+        activeExamId = '';
+      } else {
+        const activeE = getActiveExam();
+        activeSel.innerHTML = exams.map(ex => {
+          const cls = getClassById(ex.classId);
+          return `<option value="${escapeHtml(ex.id)}" ${activeE && ex.id === activeE.id ? 'selected' : ''}>[${escapeHtml(ex.series)}] ${escapeHtml(ex.title)} (/${ex.maxMarks} • ${escapeHtml(cls.name)})</option>`;
+        }).join('');
+      }
+
+      document.querySelectorAll('.exam-view-btn').forEach(b => {
+        const act = b.dataset.examView === examViewMode;
+        b.className = act ? 'exam-view-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950' : 'exam-view-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      const exHint = document.getElementById('exam-mode-hint');
+      if (exHint) {
+        exHint.innerHTML = examViewMode === 'ranked'
+          ? 'Sorted by <strong>Rank (1st → Last)</strong> based on the selected Rank &amp; Export scope above.'
+          : 'Type exam mark (decimals allowed) &amp; press <strong>Enter</strong> for next student (auto-saves).';
+      }
+
+      const activeE = getActiveExam();
+      const students = (activeE ? appData.students.filter(s => studentInClass(s, activeE.classId) && studentMatchesPrefix(s)) : getFilteredStudents())
+        .slice()
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+      const scores = [];
+      let topScore = -1, topStudent = null, aCount = 0, passCount = 0;
+      const maxM = activeE ? Number(activeE.maxMarks || 100) : 100;
+      students.forEach(s => {
+        if (activeE && activeE.marks && activeE.marks[s.id] != null && activeE.marks[s.id] !== '') {
+          const val = Number(activeE.marks[s.id]);
+          if (!isNaN(val)) {
+            scores.push(val);
+            const pct = (val / maxM) * 100;
+            if (pct >= 75) aCount++;
+            if (pct >= 35) passCount++;
+            if (val > topScore) { topScore = val; topStudent = s; }
+          }
+        }
+      });
+      const avgRaw = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+      const avgPct = maxM > 0 ? Math.round((avgRaw / maxM) * 1000) / 10 : 0;
+      document.getElementById('exam-kpi-graded').textContent = scores.length;
+      document.getElementById('exam-kpi-total').textContent = `of ${students.length}`;
+      document.getElementById('exam-kpi-avg').textContent = scores.length ? `${avgPct}%` : '—';
+      document.getElementById('exam-kpi-avg-raw').textContent = scores.length ? `${avgRaw.toFixed(1)} / ${maxM}` : `0 / ${maxM}`;
+      document.getElementById('exam-kpi-high').textContent = topScore >= 0 ? `${formatMarkNum(topScore)}/${maxM}` : '—';
+      document.getElementById('exam-kpi-high-stu').textContent = topStudent ? topStudent.name : '—';
+      document.getElementById('exam-kpi-agrades').textContent = aCount;
+      document.getElementById('exam-kpi-passrate').textContent = scores.length ? `${Math.round((passCount / scores.length) * 100)}% Pass` : '0% Pass';
+
+      const q = (document.getElementById('exam-search-input').value || '').toLowerCase().trim();
+      const filtered = q ? students.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)) : students;
+      const listEl = document.getElementById('exam-marks-list');
+
+      if (!activeE) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Create an exam above to start entering marks and generating rankings.</p>';
+      } else if (examViewMode === 'ranked') {
+        const scope = (document.getElementById('exam-export-scope') && document.getElementById('exam-export-scope').value) || 'active';
+        const ranked = buildRankedAssessmentRows(allExams, activeE, scope, students);
+        const fRanked = q ? ranked.filter(r => r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) : ranked;
+        listEl.innerHTML = fRanked.length === 0
+          ? '<p class="text-xs text-slate-500 text-center py-8">Enter marks first to see ranked results.</p>'
+          : fRanked.map(r => renderRankedRowHtml(r, scope === 'series')).join('');
+      } else if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No students match your search.</p>';
+      } else {
+        listEl.innerHTML = filtered.map((s, idx) => {
+          const hasMark = activeE.marks && activeE.marks[s.id] != null && activeE.marks[s.id] !== '';
+          const val = hasMark ? Number(activeE.marks[s.id]) : '';
+          const pct = hasMark ? Math.round((val / maxM) * 1000) / 10 : null;
+          const g = hasMark ? getChemPulseGrade(pct) : null;
+          const rank = hasMark ? (scores.filter(v => v > val).length + 1) : null;
+          return `
+            <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono font-bold text-slate-400">${escapeHtml(s.id)}</span>
+                  <button type="button" data-open-student-desk="${escapeHtml(s.id)}" class="font-bold text-xs text-white hover:text-amber-300 truncate text-left">${escapeHtml(s.name)}</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${hasMark ? `<span class="text-[10px] font-bold text-slate-400">#${rank}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-black ${g.cls}">${g.g} (${pct}%)</span>` : '<span class="text-[10px] text-slate-500">Not entered</span>'}
+                <div class="flex items-center gap-1">
+                  <input type="number" min="0" max="${maxM}" step="any" value="${val}" data-exam-mark-input="${escapeHtml(s.id)}" data-exam-idx="${idx}" placeholder="—" class="exam-mark-inp w-18 min-h-[34px] bg-slate-900 border border-slate-700 text-white text-center font-mono font-bold text-xs rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  <span class="text-[10px] font-bold text-slate-400">/${maxM}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const activeSeries = activeE ? activeE.series : '';
+      document.getElementById('exam-series-badge').textContent = activeSeries || '—';
+      const seriesRankings = activeE ? buildRankedAssessmentRows(allExams, activeE, 'series', students) : [];
+      const lbEl = document.getElementById('exam-leaderboard-list');
+      lbEl.innerHTML = seriesRankings.length === 0
+        ? '<p class="text-xs text-slate-400 text-center py-4">Enter marks to see the Series Top 20 leaderboard.</p>'
+        : seriesRankings.slice(0, 20).map(x => `
+            <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg ${x.rank === 1 ? 'bg-amber-400 text-slate-950' : x.rank === 2 ? 'bg-slate-300 text-slate-950' : x.rank === 3 ? 'bg-amber-700 text-white' : 'bg-emerald-500/15 text-emerald-300'} font-black text-[11px] flex items-center justify-center shrink-0">#${x.rank}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">${escapeHtml(x.name)}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${escapeHtml(x.id)} • ${x.papersCount} exam${x.papersCount === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-black ${x.gradeCls} shrink-0">${x.grade} (${x.pct}%)</span>
+            </div>
+          `).join('');
+
+      const weak = [];
+      if (activeE) {
+        students.forEach(s => {
+          if (activeE.marks && activeE.marks[s.id] != null && activeE.marks[s.id] !== '') {
+            const val = Number(activeE.marks[s.id]);
+            const pct = Math.round((val / maxM) * 1000) / 10;
+            if (pct < 50) weak.push({ student: s, val, pct });
+          }
+        });
+        weak.sort((a, b) => a.pct - b.pct);
+      }
+      document.getElementById('exam-weak-count').textContent = `${weak.length} student${weak.length === 1 ? '' : 's'}`;
+      const wkEl = document.getElementById('exam-weak-list');
+      wkEl.innerHTML = weak.length === 0
+        ? '<p class="text-xs text-emerald-400 text-center py-4 font-semibold">No students below 50% on this exam!</p>'
+        : weak.map(x => `
+            <div class="p-2.5 bg-slate-950 border border-rose-500/30 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${escapeHtml(x.student.name)}</div>
+                <div class="text-[10px] font-mono text-rose-400 font-bold">${escapeHtml(x.student.id)} • ${formatMarkNum(x.val)}/${maxM} (${x.pct}%)</div>
+              </div>
+              <button type="button" data-open-student-desk="${escapeHtml(x.student.id)}" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold shrink-0">Desk</button>
+            </div>
+          `).join('');
+    }
+
+    function triggerExamExport(format) {
+      const allExams = ensureExamsArray();
+      const activeE = getActiveExam();
+      if (!activeE) { showToast('Select an exam first.', 'warn'); return; }
+      const scope = (document.getElementById('exam-export-scope') && document.getElementById('exam-export-scope').value) || 'active';
+      const students = appData.students.filter(s => studentInClass(s, activeE.classId) && studentMatchesPrefix(s));
+      const ranked = buildRankedAssessmentRows(allExams, activeE, scope, students);
+      const cls = getClassById(activeE.classId);
+      const avgPct = ranked.length ? Math.round((ranked.reduce((a, r) => a + r.pct, 0) / ranked.length) * 10) / 10 : 0;
+      const fromRank = document.getElementById('exam-range-from').value;
+      const toRank = document.getElementById('exam-range-to').value;
+      const opts = {
+        categoryLabel: 'OFFICIAL EXAM',
+        seriesName: activeE.series,
+        titleName: activeE.title,
+        batchName: cls.name + getActivePrefixBadgeText(),
+        dateStr: activeE.date,
+        isSeries: scope === 'series',
+        totalSat: ranked.length,
+        classAvgPct: avgPct,
+        rows: ranked,
+        fromRank,
+        toRank
+      };
+      if (format === 'png') exportLeaderboardPosterPNG(opts);
+      else exportLeaderboardPrintablePDF(opts);
+    }
+
+    function exportExamsCSV() {
+      const exams = getBatchExams();
+      if (exams.length === 0) { showToast('No exams to export yet.', 'warn'); return; }
+      const activeE = getActiveExam();
+      const scope = (document.getElementById('exam-export-scope') && document.getElementById('exam-export-scope').value) || 'active';
+      const students = activeE ? appData.students.filter(s => studentInClass(s, activeE.classId) && studentMatchesPrefix(s)) : getFilteredStudents();
+      const ranked = activeE ? buildRankedAssessmentRows(ensureExamsArray(), activeE, scope, students) : [];
+      const { from, to, slice } = sliceRankedRange(ranked, document.getElementById('exam-range-from').value, document.getElementById('exam-range-to').value);
+      const rows = [['Rank', 'Index', 'Name', 'Marks', 'MaxMarks', 'Percentage', 'Grade']];
+      (slice.length ? slice : ranked).forEach(r => {
+        rows.push([r.rank, r.id, r.name, formatMarkNum(r.marks), formatMarkNum(r.maxMarks), `${r.pct}%`, r.grade]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Exam_Ranks_${from}-${to}_${getTodayISO()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Exam Rankings CSV exported!', 'success');
     }
 
     /* ========================================================= */
@@ -5973,14 +6952,18 @@ function doPost(e) {
       document.getElementById('btn-cloud-push').addEventListener('click', () => {
         if (!isCloudConfigured()) { showToast('Connect URL & PIN first.', 'warn'); return; }
         askConfirm('Push Local Data to Sheet', 'Overwrite Google Sheet tabs with local device data?', () => {
-          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), chempulse: ensureChemPulseArray(), logs: appData.logs } }, false);
+          cloudPost({ action: 'pushAll', data: { brandName: appData.brandName, brandLogo: appData.brandLogo || '', waReminderTemplate: appData.waReminderTemplate, waReceiptTemplate: appData.waReceiptTemplate, classes: appData.classes, students: appData.students, homeworks: ensureHomeworksArray(), chempulse: ensureChemPulseArray(), exams: ensureExamsArray(), logs: appData.logs } }, false);
         });
       });
       document.getElementById('btn-copy-apps-script').addEventListener('click', () => {
         copyTextToClipboard(APPS_SCRIPT_CODE, 'v4.0 3-Role Apps Script copied! Paste into Code.gs & deploy New Version.');
       });
 
-      document.getElementById('global-class-select').addEventListener('change', (e) => { appData.activeClassId = e.target.value; saveData(); renderAll(); });
+      document.getElementById('global-class-select').addEventListener('change', (e) => { appData.activeClassId = e.target.value; saveData(); populateGlobalControls(); renderAll(); });
+      const globalPrefixSel = document.getElementById('global-prefix-select');
+      if (globalPrefixSel) {
+        globalPrefixSel.addEventListener('change', (e) => { appData.activePrefix = e.target.value || 'ALL'; saveData(); renderAll(); });
+      }
       document.getElementById('global-year-select').addEventListener('change', (e) => { appData.activeYear = e.target.value; saveData(); renderAll(); });
       document.getElementById('global-month-select').addEventListener('change', (e) => { appData.activeMonth = e.target.value; saveData(); renderAll(); });
 
@@ -6141,7 +7124,7 @@ function doPost(e) {
         if (currentRole === 'manager') return;
         const hw = getActiveHomeworkForBatch();
         if (!hw) { showToast('Create or select a homework first.', 'warn'); return; }
-        const unchecked = appData.students.filter(s => studentInClass(s, hw.classId) && !(hw.marks && hw.marks[s.id]));
+        const unchecked = appData.students.filter(s => studentInClass(s, hw.classId) && studentMatchesPrefix(s) && !(hw.marks && hw.marks[s.id]));
         if (unchecked.length === 0) { showToast('Every student is already marked!', 'info'); return; }
         askConfirm('Mark Unchecked as Red?', `Mark ${unchecked.length} unchecked student(s) as RED (Not Done) for "${hw.title}"?`, () => {
           if (!hw.marks) hw.marks = {};
@@ -6227,6 +7210,102 @@ function doPost(e) {
           cloudPost({ action: 'deleteChemPulsePaper', paperId: p.id, logText }, true);
         });
       });
+      document.querySelectorAll('.cp-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => { cpViewMode = btn.dataset.cpView; renderChemPulseTab(); refreshIcons(); });
+      });
+      document.getElementById('cp-export-scope').addEventListener('change', () => { if (cpViewMode === 'ranked') { renderChemPulseTab(); refreshIcons(); } });
+      document.querySelectorAll('[data-cp-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('cp-range-from').value = 1;
+          document.getElementById('cp-range-to').value = btn.dataset.cpPreset === 'all' ? 999 : Number(btn.dataset.cpPreset);
+        });
+      });
+      document.getElementById('btn-cp-export-png').addEventListener('click', () => triggerChemPulseExport('png'));
+      document.getElementById('btn-cp-export-pdf').addEventListener('click', () => triggerChemPulseExport('pdf'));
+
+      // Exams Tab Events
+      document.getElementById('exam-create-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (currentRole === 'manager') return;
+        const series = document.getElementById('exam-series-input').value.trim() || 'Term Tests';
+        const title = document.getElementById('exam-title-input').value.trim();
+        const classId = document.getElementById('exam-batch-select').value;
+        const maxMarks = Math.max(1, Number(document.getElementById('exam-max-input').value || 100));
+        const date = document.getElementById('exam-date-input').value || getTodayISO();
+        if (!title || !classId) return;
+        const newExam = { id: 'ex_' + Date.now(), series, title, classId, date, maxMarks, marks: {} };
+        ensureExamsArray().unshift(newExam);
+        activeExamId = newExam.id;
+        document.getElementById('exam-title-input').value = '';
+        const logText = `[${roleLabel()}] Created Exam "${title}" (${series}, /${maxMarks})`;
+        addLog('attendance', logText);
+        saveData();
+        showToast(`Created Exam: ${title}`, 'success');
+        renderAll();
+        cloudPost({ action: 'upsertExam', exam: newExam, logText }, true);
+      });
+      document.getElementById('exam-active-select').addEventListener('change', (e) => {
+        activeExamId = e.target.value;
+        renderExamsTab();
+        refreshIcons();
+      });
+      document.querySelectorAll('.exam-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => { examViewMode = btn.dataset.examView; renderExamsTab(); refreshIcons(); });
+      });
+      document.getElementById('exam-export-scope').addEventListener('change', () => { if (examViewMode === 'ranked') { renderExamsTab(); refreshIcons(); } });
+      document.querySelectorAll('[data-exam-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('exam-range-from').value = 1;
+          document.getElementById('exam-range-to').value = btn.dataset.examPreset === 'all' ? 999 : Number(btn.dataset.examPreset);
+        });
+      });
+      document.getElementById('btn-exam-export-png').addEventListener('click', () => triggerExamExport('png'));
+      document.getElementById('btn-exam-export-pdf').addEventListener('click', () => triggerExamExport('pdf'));
+      document.getElementById('btn-export-exams-csv').addEventListener('click', exportExamsCSV);
+      document.getElementById('exam-search-input').addEventListener('input', () => { renderExamsTab(); refreshIcons(); });
+      document.getElementById('btn-exam-delete').addEventListener('click', () => {
+        if (currentRole === 'manager') return;
+        const ex = getActiveExam();
+        if (!ex) return;
+        askConfirm('Delete Exam?', `Delete "${ex.title}" (${ex.series}) and all its student marks?`, () => {
+          appData.exams = ensureExamsArray().filter(x => x.id !== ex.id);
+          activeExamId = '';
+          const logText = `[${roleLabel()}] Deleted Exam "${ex.title}"`;
+          addLog('attendance', logText);
+          saveData();
+          showToast(`Deleted "${ex.title}"`, 'warn');
+          renderAll();
+          cloudPost({ action: 'deleteExam', examId: ex.id, logText }, true);
+        });
+      });
+      document.getElementById('tab-exams').addEventListener('click', (e) => {
+        const deskBtn = e.target.closest('[data-open-student-desk]');
+        if (deskBtn) { selectedStudentId = deskBtn.dataset.openStudentDesk; switchTab('tab-checkin'); return; }
+      });
+      document.getElementById('tab-exams').addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-exam-mark-input]');
+        if (!inp) return;
+        const ex = getActiveExam();
+        if (!ex) return;
+        saveExamMarkValue(ex.id, inp.dataset.examMarkInput, inp.value);
+        renderExamsTab();
+        refreshIcons();
+      });
+      document.getElementById('tab-exams').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const inp = e.target.closest('[data-exam-mark-input]');
+        if (!inp) return;
+        e.preventDefault();
+        const ex = getActiveExam();
+        if (!ex) return;
+        const nextIdx = Number(inp.dataset.examIdx || 0) + 1;
+        saveExamMarkValue(ex.id, inp.dataset.examMarkInput, inp.value);
+        renderExamsTab();
+        refreshIcons();
+        const nextEl = document.querySelector(`[data-exam-idx="${nextIdx}"]`);
+        if (nextEl) { nextEl.focus(); nextEl.select(); }
+      });
+
       document.getElementById('tab-chempulse').addEventListener('click', (e) => {
         const deskBtn = e.target.closest('[data-open-student-desk]');
         if (deskBtn) { selectedStudentId = deskBtn.dataset.openStudentDesk; switchTab('tab-checkin'); return; }
